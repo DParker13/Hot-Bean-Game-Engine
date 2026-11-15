@@ -138,7 +138,7 @@ namespace HBE::Serializers {
 
             if (g_ecs.IsComponentRegistered(comp_name)) {
                 BinaryReader reader(std::move(fields), m_deserialize_source_path);
-                g_app.GetComponentFactory()->CreateComponent(comp_name, reader, parent_entity, entity);
+                g_app.GetComponentFactory().CreateComponent(comp_name, reader, parent_entity, entity);
             }
             else {
                 LOG(LoggingType::ERROR, "Unknown component in binary scene: " + comp_name);

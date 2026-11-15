@@ -30,7 +30,7 @@ namespace HBE::Systems {
      * Draws rectangles, circles, and lines to screen.
      * Processes entities with Transform2D and Shape components.
      */
-    class ShapeSystem : public Core::GameSystem<Transform2D, Texture, Shape> {
+    class ShapeSystem : public Core::GameSystemBase<Transform2D, Texture, Shape> {
     public:
         DEFINE_NAME("Shape System")
 

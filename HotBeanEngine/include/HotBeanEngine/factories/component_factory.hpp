@@ -10,13 +10,13 @@
 
 #pragma once
 
-#include <HotBeanEngine/factories/icomponent_factory.hpp>
+#include <HotBeanEngine/factories/component_factory_base.hpp>
 
 namespace HBE::Factories {
     /**
      * @brief Factory for registering and creating default engine components
      */
-    class ComponentFactory : public IComponentFactory {
+    class ComponentFactory final : public ComponentFactoryBase {
     public:
         void RegisterComponents() override;
         void CreateComponent(const std::string &component_name, Core::ISerializationReader &reader,

@@ -10,7 +10,7 @@
 #pragma once
 
 #include <HotBeanEngine/application/application.hpp>
-#include <HotBeanEngine/editor/iwindow.hpp>
+#include <HotBeanEngine/editor/window_base.hpp>
 
 namespace HBE::Editor {
     using namespace Core;
@@ -21,7 +21,7 @@ namespace HBE::Editor {
      *
      * Provides a user interface for specifying configuration details and managing existing settings.
      */
-    class ConfigWindow : public IWindow {
+    class ConfigWindow : public WindowBase {
     private:
         bool m_was_opened = false;
         bool m_log_to_console = true;
@@ -30,7 +30,7 @@ namespace HBE::Editor {
         std::filesystem::path m_logging_directory;
 
     public:
-        ConfigWindow() : IWindow("Config Settings", false, true) {}
+        ConfigWindow() : WindowBase("Config Settings", false, true) {}
         ~ConfigWindow() = default;
 
         void RenderWindow() override;

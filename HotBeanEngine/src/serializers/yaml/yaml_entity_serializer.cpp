@@ -134,7 +134,7 @@ namespace HBE::Serializers {
             // Get the component data
             if (g_ecs.IsComponentRegistered(component_name)) {
                 LOG(LoggingType::INFO, "Loading component: " + component_name);
-                g_app.GetComponentFactory()->CreateComponent(component_name, component_reader, parent_entity, entity);
+                g_app.GetComponentFactory().CreateComponent(component_name, component_reader, parent_entity, entity);
             }
             else {
                 LOG(LoggingType::FATAL, "Component " + component_name + " is not registered.");

@@ -5,7 +5,7 @@ namespace HBE::Application::Managers {
     using namespace Core;
     using namespace Components;
 
-    RenderManager::RenderManager(std::shared_ptr<CameraManager> camera_manager) : m_camera_manager(camera_manager) {
+    RenderManager::RenderManager() {
         // Listen for changes to Texture and Transform2D components to track renderable entities
         ListenForComponents({g_ecs.GetComponentID<Texture>(), g_ecs.GetComponentID<Transform2D>()});
     }
@@ -45,7 +45,7 @@ namespace HBE::Application::Managers {
      */
     void RenderManager::OnRender() {
         if (g_app.GetStateManager().IsState(ApplicationState::Playing)) {
-            for (EntityID camera_entity : m_camera_manager->GetAllActiveCameras()) {
+            for (EntityID camera_entity : g_app.GetCameraManager().GetAllActiveCameras()) {
                 auto &camera = g_ecs.GetComponent<Camera>(camera_entity);
                 auto &camera_transform = g_ecs.GetComponent<Transform2D>(camera_entity);
 
@@ -167,11 +167,11 @@ namespace HBE::Application::Managers {
         SDL_SetRenderTarget(renderer, m_layers[entity_transform.m_layer]);
 
         // Get camera zoom and apply to texture size
-        float zoom = m_camera_manager->GetZoom(camera);
+        float zoom = g_app.GetCameraManager().GetZoom(camera);
         glm::vec2 scaled_size = texture.m_size * zoom;
 
         // Get viewport and set as clip rect
-        SDL_FRect viewport = m_camera_manager->GetViewport(camera);
+        SDL_FRect viewport = g_app.GetCameraManager().GetViewport(camera);
         SDL_Rect clip_rect = {static_cast<int>(viewport.x), static_cast<int>(viewport.y), static_cast<int>(viewport.w),
                               static_cast<int>(viewport.h)};
 
@@ -220,8 +220,8 @@ namespace HBE::Application::Managers {
     glm::vec2 RenderManager::CalculateFinalPosition(const Camera &camera, const Transform2D &camera_transform,
                                                     const Transform2D &entity_transform, const Texture &texture) {
         glm::vec2 screen_position =
-            m_camera_manager->CalculateScreenPosition(camera, camera_transform, entity_transform);
-        float zoom = m_camera_manager->GetZoom(camera);
+            g_app.GetCameraManager().CalculateScreenPosition(camera, camera_transform, entity_transform);
+        float zoom = g_app.GetCameraManager().GetZoom(camera);
         glm::vec2 scaled_size = texture.m_size * zoom;
 
         // TODO: Add adjustable anchor point support (top-left, center, bottom-right, etc...)

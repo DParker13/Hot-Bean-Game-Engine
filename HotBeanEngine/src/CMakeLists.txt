@@ -15,12 +15,8 @@ add_subdirectory(utilities)
 add_executable(${PROJECT_NAME} main.cpp)
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "${EXECUTABLE_NAME}")
 
-# Copy Example Project to build directory
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/Example Project"
-        "${CMAKE_BINARY_DIR}/Example Project"
-)
+# Export the executable's symbols so runtime-loaded game modules can resolve engine symbols
+set_target_properties(${PROJECT_NAME} PROPERTIES ENABLE_EXPORTS ON)
 
 # Copy assets to build directory
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD

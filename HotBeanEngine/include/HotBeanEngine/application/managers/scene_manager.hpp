@@ -15,7 +15,7 @@
 #include <HotBeanEngine/application/managers/serialization_manager.hpp>
 
 namespace HBE::Application::Managers {
-    using Core::IScene;
+    using Core::Scene;
 
     /**
      * @brief Manages game scenes and scene transitions.
@@ -24,26 +24,38 @@ namespace HBE::Application::Managers {
     class SceneManager {
     private:
         /// @brief Current scene
-        std::shared_ptr<IScene> m_current_scene;
+        std::shared_ptr<Scene> m_current_scene;
 
     public:
         /// @brief Map of names to scenes
-        std::unordered_map<std::string, std::shared_ptr<IScene>> m_scenes;
+        std::unordered_map<std::string, std::shared_ptr<Scene>> m_scenes;
 
         SceneManager() = default;
         ~SceneManager() = default;
 
-        void LoadScene(std::shared_ptr<IScene> scene);
+        void LoadScene(std::shared_ptr<Scene> scene);
         void UnloadScene();
-        std::shared_ptr<IScene> GetCurrentScene() const;
 
-        bool IsSceneRegistered(std::shared_ptr<IScene> scene);
+        /// @brief Unload and release the current scene, if any.
+        void ClearCurrentScene();
+
+        std::shared_ptr<Scene> GetCurrentScene() const;
+
+        bool IsSceneRegistered(std::shared_ptr<Scene> scene);
         bool IsSceneRegistered(std::string_view name);
-        void RegisterScene(std::shared_ptr<IScene> scene);
-        void UnregisterScene(std::shared_ptr<IScene> scene);
+
+        /**
+         * @brief Get a registered scene by name.
+         * @return The registered scene, or nullptr if not registered.
+         */
+        std::shared_ptr<Scene> GetRegisteredScene(std::string_view name);
+
+        void RegisterScene(std::shared_ptr<Scene> scene);
+        void UnregisterScene(std::shared_ptr<Scene> scene);
+        void UnregisterScene(std::string_view name);
         void RemoveScene(std::string name);
-        void RemoveScene(std::shared_ptr<IScene> scene);
-        void SwitchScene(std::shared_ptr<IScene> scene);
+        void RemoveScene(std::shared_ptr<Scene> scene);
+        void SwitchScene(std::shared_ptr<Scene> scene);
         void SwitchScene(std::string name);
         void SerializeScene();
     };

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <tuple>
+#include <HotBeanEngine/core/config.hpp>
 
 // TODO: Allow setting up systems with components or archetypes
 // #define MAKE_SHARED_ARCHETYPE(...) std::make_shared<__VA_ARGS__>().get()

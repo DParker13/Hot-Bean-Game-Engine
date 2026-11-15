@@ -11,14 +11,14 @@
 
 #pragma once
 
-#include <HotBeanEngine/application/listeners/component_listener.hpp>
+#include <HotBeanEngine/application/listeners/component_listener_base.hpp>
 #include <HotBeanEngine/components/miscellaneous/transform_2d.hpp>
 #include <HotBeanEngine/utilities/scene_graph.hpp>
 
 namespace HBE::Application::Managers {
     using Utilities::SceneGraph;
 
-    class TransformManager : public Listeners::ComponentListener {
+    class TransformManager : public Listeners::ComponentListenerBase {
     private:
         SceneGraph m_scene_graph;
 

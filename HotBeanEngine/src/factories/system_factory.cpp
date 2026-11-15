@@ -20,5 +20,8 @@ namespace HBE::Factories {
         g_ecs.RegisterSystem<ShapeSystem>();
         g_ecs.RegisterSystem<TextSystem, std::string>(font_path.string());
         g_ecs.RegisterSystem<InteractSystem>();
+
+        // Scripting
+        g_ecs.RegisterSystem<ScriptSystem>();
     }
 } // namespace HBE::Factories

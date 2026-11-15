@@ -15,8 +15,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
-#include <HotBeanEngine/editor/ieditor_gui.hpp>
-#include <HotBeanEngine/editor/iwindow.hpp>
+#include <HotBeanEngine/editor/editor_gui_base.hpp>
+#include <HotBeanEngine/editor/window_base.hpp>
 
 namespace HBE::Editor {
     class Menu;
@@ -32,9 +32,9 @@ namespace HBE::Editor {
      * Handles editor windows, docking layout, and GUI rendering.
      * Provides development tools and runtime inspection.
      */
-    class EditorGUI : public IEditorGUI {
+    class EditorGUI : public EditorGUIBase {
     private:
-        std::map<std::string, std::shared_ptr<IWindow>> m_windows;
+        std::map<std::string, std::shared_ptr<WindowBase>> m_windows;
         std::shared_ptr<Managers::ProjectManager> m_project_manager;
         std::shared_ptr<Managers::BuildManager> m_build_manager;
         std::shared_ptr<Menu> m_menu;
@@ -58,6 +58,7 @@ namespace HBE::Editor {
         void OnLog(Core::LoggingType level, std::string_view message) override;
 
         virtual void OnStart() override {};
+        virtual void OnInit() override {};
         virtual void OnPreEvent() override {};
         virtual void OnEvent(SDL_Event &event) override;
         virtual void OnWindowResize(SDL_Event &event) override;

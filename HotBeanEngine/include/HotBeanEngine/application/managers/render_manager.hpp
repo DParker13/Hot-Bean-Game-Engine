@@ -13,15 +13,13 @@
 #include <set>
 #include <unordered_set>
 
-#include <HotBeanEngine/application/listeners/component_listener.hpp>
-#include <HotBeanEngine/application/managers/camera_manager.hpp>
+#include <HotBeanEngine/application/listeners/component_listener_base.hpp>
 #include <HotBeanEngine/components/miscellaneous/transform_2d.hpp>
 #include <HotBeanEngine/components/rendering/texture.hpp>
 
 namespace HBE::Application::Managers {
-    class RenderManager : public Listeners::ComponentListener {
+    class RenderManager : public Listeners::ComponentListenerBase {
     private:
-        std::shared_ptr<CameraManager> m_camera_manager;
         /**
          * @brief Map of layer indices to SDL_Texture pointers for offscreen rendering.
          */
@@ -32,7 +30,7 @@ namespace HBE::Application::Managers {
         std::set<EntityID> m_renderable_entities;
 
     public:
-        RenderManager(std::shared_ptr<CameraManager> camera_manager);
+        RenderManager();
 
         /**
          * @brief Destructor. Cleans up all SDL_Texture layers.

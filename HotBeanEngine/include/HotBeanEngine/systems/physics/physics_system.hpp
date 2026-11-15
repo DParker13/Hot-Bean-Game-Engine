@@ -28,7 +28,7 @@ namespace HBE::Systems {
      * Manages physics world and rigid body updates.
      * Synchronizes physics state with entity transforms.
      */
-    class PhysicsSystem : public Core::GameSystem<Transform2D, RigidBody> {
+    class PhysicsSystem : public Core::GameSystemBase<Transform2D, RigidBody> {
     public:
         DEFINE_NAME("Physics System")
 

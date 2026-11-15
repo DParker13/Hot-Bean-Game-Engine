@@ -29,10 +29,14 @@ add_library(HotBeanEngine_Editor STATIC
     editor_utils.hpp
     menu.cpp
     menu.hpp
+    helpers/command_runner.cpp
+    helpers/command_runner.hpp
     managers/project_manager.cpp
     managers/project_manager.hpp
     managers/build_manager.cpp
     managers/build_manager.hpp
+    managers/module_builder.cpp
+    managers/module_builder.hpp
     windows/config_window.cpp
     windows/config_window.hpp
     windows/console_window.cpp
@@ -56,4 +60,10 @@ target_link_libraries(HotBeanEngine_Editor PUBLIC
     HotBeanEngine_Systems
     HotBeanEngine_Components
     HotBeanEngine_Serializers
+)
+
+# Location of the generated module SDK file used to compile game modules at runtime
+# This is generated using cmake/hbe_module.cmake.in template
+target_compile_definitions(HotBeanEngine_Editor PRIVATE
+    HBE_MODULE_SDK_FILE="${CMAKE_BINARY_DIR}/module_sdk/hbe_module.cmake"
 )

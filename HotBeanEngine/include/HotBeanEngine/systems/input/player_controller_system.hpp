@@ -21,7 +21,7 @@ namespace HBE::Systems {
     /**
      * @brief System for player input to control entities.
      */
-    class PlayerControllerSystem : public Core::GameSystem<Transform2D, Controller> {
+    class PlayerControllerSystem : public Core::GameSystemBase<Transform2D, Controller> {
     public:
         DEFINE_NAME("Player Controller System")
 

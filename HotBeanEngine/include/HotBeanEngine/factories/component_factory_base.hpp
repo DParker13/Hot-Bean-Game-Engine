@@ -1,5 +1,5 @@
 /**
- * @file icomponent_factory.hpp
+ * @file component_factory_base.hpp
  * @author Daniel Parker (DParker13)
  * @brief Component factory interface for creating and registering components.
  * @version 0.1
@@ -19,11 +19,14 @@ namespace HBE::Factories {
      * @brief Interface for creating and registering components.
      * Provides methods for component registration and format-agnostic deserialization.
      */
-    class IComponentFactory {
+    class ComponentFactoryBase {
     protected:
         std::shared_ptr<Application::Managers::ECSManager> m_ecs_manager;
 
+        ComponentFactoryBase() = default;
+
     public:
+        virtual ~ComponentFactoryBase() = default;
         virtual void RegisterComponents() = 0;
         virtual void CreateComponent(const std::string &component_name, Core::ISerializationReader &reader,
                                      EntityID parent_entity, EntityID entity) = 0;

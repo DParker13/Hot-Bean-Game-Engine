@@ -21,8 +21,8 @@ namespace HBE::Components {
      * Renders basic geometric shapes (rectangles, circles, lines).
      * Supports filled and outlined rendering modes.
      */
-    struct Shape : public Core::IComponent, public Core::DirtyFlag, public Editor::IPropertyRenderable {
-        enum class ShapeType { Box };
+    struct Shape : public Core::IComponent, public Core::DirtyFlagBase, public Editor::IPropertyRenderable {
+        enum class ShapeType { Box, Circle };
 
         ShapeType m_type = ShapeType::Box;
         glm::vec2 m_size = glm::vec2(1.0f, 1.0f);

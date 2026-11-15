@@ -2,7 +2,6 @@
 
 #include <HotBeanEngine/application/application.hpp>
 #include <HotBeanEngine/factories/component_factory.hpp>
-#include <HotBeanEngine/factories/scene_factory.hpp>
 #include <HotBeanEngine/factories/system_factory.hpp>
 
 /**
@@ -14,13 +13,8 @@
  * @return an integer indicating the exit status of the program
  */
 int main(int argc, char *argv[]) {
-    std::shared_ptr<HBE::Factories::IComponentFactory> component_factory =
-        std::make_shared<HBE::Factories::ComponentFactory>();
-
-    std::shared_ptr<HBE::Factories::ISystemFactory> system_factory = std::make_shared<HBE::Factories::SystemFactory>();
-    std::shared_ptr<HBE::Factories::ISceneFactory> scene_factory = std::make_shared<HBE::Factories::SceneFactory>();
-
-    HBE::Application::Application app = HBE::Application::Application(component_factory, system_factory, scene_factory);
+    HBE::Application::Application app = HBE::Application::Application(
+        std::make_unique<HBE::Factories::ComponentFactory>(), std::make_unique<HBE::Factories::SystemFactory>());
     app.Start();
 
     return 0;

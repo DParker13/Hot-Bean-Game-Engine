@@ -95,6 +95,9 @@ namespace HBE::Application::Managers {
             case GameLoopState::OnStart:
                 system->OnStart();
                 break;
+            case GameLoopState::OnInit:
+                system->OnInit();
+                break;
             case GameLoopState::OnPreEvent:
                 system->OnPreEvent();
                 break;

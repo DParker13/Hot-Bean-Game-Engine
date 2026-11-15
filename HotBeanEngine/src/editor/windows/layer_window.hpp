@@ -23,14 +23,14 @@ namespace HBE::Editor {
      * Shows available render layers and displays properties of selected layers.
      * Allows users to inspect texture preview and layer properties.
      */
-    class LayerWindow : public IWindow {
+    class LayerWindow : public WindowBase {
     private:
         IPropertyRenderable *m_selected_layer = nullptr;
         std::shared_ptr<PropertyWindow> m_property_window = nullptr;
 
     public:
         LayerWindow(std::shared_ptr<PropertyWindow> property_window)
-            : IWindow("Layers"), m_property_window(property_window) {}
+            : WindowBase("Layers"), m_property_window(property_window) {}
         ~LayerWindow();
 
         virtual void RenderWindow() override;

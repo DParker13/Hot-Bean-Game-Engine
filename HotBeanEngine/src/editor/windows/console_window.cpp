@@ -16,7 +16,7 @@
 namespace HBE::Editor {
     using namespace Core;
 
-    ConsoleWindow::ConsoleWindow() : IWindow("Console") {
+    ConsoleWindow::ConsoleWindow() : WindowBase("Console") {
         m_logging_level_filter =
             g_config.GetLoggingLevel(); // Set the initial logging level filter to the global logging level
     }

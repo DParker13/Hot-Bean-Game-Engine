@@ -119,6 +119,14 @@ include_directories(${PROJECT_SOURCE_DIR}/HotBeanEngine/include)
 # Add subdirectories
 add_subdirectory(HotBeanEngine/src)
 
+# Generate the module SDK file used to compile game modules against this engine build at runtime.
+# ModuleBuilder points runtime-generated project CMakeLists at this file (see HBE_MODULE_SDK_FILE).
+configure_file(
+    "${CMAKE_SOURCE_DIR}/HotBeanEngine/src/application/cmake/hbe_module.cmake.in"
+    "${CMAKE_BINARY_DIR}/module_sdk/hbe_module.cmake"
+    @ONLY
+)
+
 # Compiler-specific settings
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     if(WIN32 AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")

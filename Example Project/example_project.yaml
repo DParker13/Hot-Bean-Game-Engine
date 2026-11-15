@@ -3,4 +3,9 @@ Project:
   version: 0.1
   directory: /home/daniel/Documents/GitHub/Hot-Bean-Game-Engine/Example Project
 Scenes:
-    - /home/daniel/Documents/GitHub/Hot-Bean-Game-Engine/Example Project/assets/scenes/example_scene/example_scene.yaml
+    - /home/daniel/Documents/GitHub/Hot-Bean-Game-Engine/Example Project/scenes/example_scene/example_scene.yaml
+Sources:
+    - scripts/button_script.hpp
+    - scripts/button_script.cpp
+    - scripts/example_scene_setup_script.hpp
+    - scripts/example_scene_setup_script.cpp

@@ -11,8 +11,11 @@
 #pragma once
 
 #include <algorithm>
+#include <cstdint>
 #include <functional>
+#include <memory>
 #include <queue>
+#include <string>
 #include <typeinfo>
 #include <unordered_map>
 #include <vector>
@@ -363,6 +366,12 @@ namespace HBE::Application::Managers {
          * @endcode
          */
         void ClearQueue() { m_event_queue = std::queue<QueuedEvent>(); }
+
+        void Clear() {
+            ClearQueue();
+            m_subscription_types.clear();
+            m_subscribers.clear();
+        }
 
         /**
          * @brief Unsubscribe a listener from an event (without specifying the event type).

@@ -1,8 +1,10 @@
 add_library(HotBeanEngine_Application STATIC
     application.cpp
-    scene.cpp
-    listeners/input_event_listener.cpp
 )
+
+# The cyclic engine libraries need three archive scans to resolve editor dependencies.
+# TODO: Remove this eventually
+set_target_properties(HotBeanEngine_Application PROPERTIES LINK_INTERFACE_MULTIPLICITY 3)
 
 target_compile_definitions(HotBeanEngine_Application PRIVATE
     GAME_RELEASE_BUILD=$<BOOL:${GAME_RELEASE_BUILD}>

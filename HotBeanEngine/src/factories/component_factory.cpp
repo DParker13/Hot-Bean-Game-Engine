@@ -33,6 +33,7 @@ namespace HBE::Factories {
         m_ecs_manager->RegisterComponentID<Transform2D>();
         m_ecs_manager->RegisterComponentID<UIRect>();
         m_ecs_manager->RegisterComponentID<Name>();
+        m_ecs_manager->RegisterComponentID<Script>();
     }
 
     /**
@@ -92,9 +93,12 @@ namespace HBE::Factories {
             else if (component_name == "Name") {
                 AddComponent<Name>(entity, reader);
             }
-            // else if (component_name == "Script") {
-            //     AddComponent<Script>(entity, reader);
-            // }
+            else if (component_name == "Script") {
+                AddComponent<Script>(entity, reader);
+            }
+            else {
+                throw std::runtime_error("Unknown component type: " + component_name);
+            }
         }
         else {
             throw std::runtime_error("Component " + component_name +

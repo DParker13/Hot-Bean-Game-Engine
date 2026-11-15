@@ -10,7 +10,6 @@
  */
 
 #include <HotBeanEngine/application/application.hpp>
-#include <HotBeanEngine/application/scene.hpp>
 #include <imgui.h>
 
 #include "editor_utils.hpp"

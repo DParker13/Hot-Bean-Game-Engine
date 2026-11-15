@@ -12,11 +12,10 @@
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
-#include <HotBeanEngine/application/listeners/input_event_listener.hpp>
 #include <HotBeanEngine/application/macros.hpp>
 #include <HotBeanEngine/application/managers/all_managers.hpp>
-#include <HotBeanEngine/editor/ieditor_gui.hpp>
-#include <HotBeanEngine/factories/icomponent_factory.hpp>
+#include <HotBeanEngine/editor/editor_gui_base.hpp>
+#include <HotBeanEngine/factories/component_factory_base.hpp>
 #include <HotBeanEngine/factories/iscene_factory.hpp>
 #include <HotBeanEngine/factories/isystem_factory.hpp>
 
@@ -30,7 +29,7 @@ namespace HBE::Application {
      * for the Hot Bean Engine. It manages:
      * - Window and renderer initialization/cleanup
      * - Game loop and event handling
-     * - Core managers (ECS, IScene, Logging)
+     * - Core managers (ECS, Scene, Logging)
      * - Editor GUI integration
      * - Physics timing and updates
      *
@@ -51,21 +50,21 @@ namespace HBE::Application {
         std::shared_ptr<Managers::ECSManager> m_ecs_manager;             /// Manages entity-component-system
         std::shared_ptr<Managers::LoggingManager> m_logging_manager;     /// Manages application logging
         std::unique_ptr<Managers::SceneManager> m_scene_manager;         /// Manages scene loading/switching
-        std::unique_ptr<Managers::StateManager> m_loop_manager;          /// Manages application state transitions
-        std::shared_ptr<Managers::RenderManager> m_render_manager;       /// Manages rendering operations
-        std::shared_ptr<Managers::CameraManager> m_camera_manager;       /// Manages camera system
-        std::shared_ptr<Managers::TransformManager> m_transform_manager; /// Manages transform hierarchy
-        std::shared_ptr<Managers::AudioManager> m_audio_manager;         /// Manages audio playback
-        std::shared_ptr<Managers::EventManager> m_event_manager;         /// Manages event distribution and dispatch
-        std::shared_ptr<Managers::SerializationManager>
+        std::unique_ptr<Managers::StateManager> m_state_manager;         /// Manages application state transitions
+        std::unique_ptr<Managers::RenderManager> m_render_manager;       /// Manages rendering operations
+        std::unique_ptr<Managers::CameraManager> m_camera_manager;       /// Manages camera system
+        std::unique_ptr<Managers::TransformManager> m_transform_manager; /// Manages transform hierarchy
+        std::unique_ptr<Managers::AudioManager> m_audio_manager;         /// Manages audio playback
+        std::unique_ptr<Managers::EventManager> m_event_manager;         /// Manages event distribution and dispatch
+        std::unique_ptr<Managers::SerializationManager>
             m_serialization_manager; /// Manages serialization and deserialization of scenes
-        std::shared_ptr<Factories::IComponentFactory> m_component_factory; /// Factory for component creation
-        std::shared_ptr<Factories::ISystemFactory> m_system_factory;       /// Factory for system creation
-        std::shared_ptr<Factories::ISceneFactory> m_scene_factory;  /// Factory for scene creation and registration
-        SDL_Renderer *m_renderer = nullptr;                         /// SDL renderer instance
-        SDL_Window *m_window = nullptr;                             /// SDL window instance
-        std::unique_ptr<Editor::IEditorGUI> m_editor_gui = nullptr; /// Editor GUI interface
-        std::unique_ptr<Listeners::InputEventListener> m_input_event_listener; /// Handles input events
+        std::unique_ptr<Managers::ModuleManager> m_module_manager;            /// Manages runtime-loaded game modules
+        std::unique_ptr<Factories::ComponentFactoryBase> m_component_factory; /// Factory for component creation
+        std::unique_ptr<Factories::ISystemFactory> m_system_factory;          /// Factory for system creation
+        SDL_Renderer *m_renderer = nullptr;                                   /// SDL renderer instance
+        SDL_Window *m_window = nullptr;                                       /// SDL window instance
+        std::unique_ptr<Editor::EditorGUIBase> m_editor_gui = nullptr;        /// Editor GUI interface
+        std::unique_ptr<Managers::InputEventManager> m_input_event_manager;   /// Handles input events
 
     public:
         bool m_quit = false; /// Flag to quit the application
@@ -89,9 +88,8 @@ namespace HBE::Application {
          *
          * Initializes SDL, managers, and sets up the application singleton.
          */
-        Application(std::shared_ptr<Factories::IComponentFactory> component_factory,
-                    std::shared_ptr<Factories::ISystemFactory> system_factory,
-                    std::shared_ptr<Factories::ISceneFactory> scene_factory);
+        Application(std::unique_ptr<Factories::ComponentFactoryBase> component_factory,
+                    std::unique_ptr<Factories::ISystemFactory> system_factory);
 
         /// @brief Destroy the Application instance and clean up resources.
         ~Application();
@@ -163,7 +161,7 @@ namespace HBE::Application {
          * @brief Access the application state manager.
          * @return Reference to the application state manager.
          */
-        Managers::StateManager &GetStateManager() { return *m_loop_manager; }
+        Managers::StateManager &GetStateManager() { return *m_state_manager; }
 
         /**
          * @brief Access the render manager.
@@ -202,6 +200,12 @@ namespace HBE::Application {
         Managers::SerializationManager &GetSerializationManager() const { return *m_serialization_manager; }
 
         /**
+         * @brief Access the game module manager.
+         * @return Reference to the module manager.
+         */
+        Managers::ModuleManager &GetModuleManager() const { return *m_module_manager; }
+
+        /**
          * @brief Access the logging manager.
          * @return Reference to the logging manager.
          */
@@ -211,37 +215,31 @@ namespace HBE::Application {
          * @brief Access the component factory.
          * @return Shared pointer to the component factory.
          */
-        std::shared_ptr<Factories::IComponentFactory> GetComponentFactory() const { return m_component_factory; }
+        Factories::ComponentFactoryBase &GetComponentFactory() const { return *m_component_factory; }
 
         /**
          * @brief Access the system factory.
          * @return Shared pointer to the system factory.
          */
-        std::shared_ptr<Factories::ISystemFactory> GetSystemFactory() const { return m_system_factory; }
-
-        /**
-         * @brief Access the scene factory.
-         * @return Shared pointer to the scene factory.
-         */
-        std::shared_ptr<Factories::ISceneFactory> GetSceneFactory() const { return m_scene_factory; }
+        Factories::ISystemFactory &GetSystemFactory() const { return *m_system_factory; }
 
         /**
          * @brief Access the input event listener.
          * @return Reference to the input event listener.
          */
-        Listeners::InputEventListener &GetInputEventListener() { return *m_input_event_listener; }
+        Managers::InputEventManager &GetInputEventManager() { return *m_input_event_manager; }
 
         /**
          * @brief Access the input event listener (const version).
          * @return Const reference to the input event listener.
          */
-        const Listeners::InputEventListener &GetInputEventListener() const { return *m_input_event_listener; }
+        const Managers::InputEventManager &GetInputEventManager() const { return *m_input_event_manager; }
 
         /**
          * @brief Access the editor GUI.
          * @return Reference to the editor GUI interface.
          */
-        Editor::IEditorGUI &GetEditorGUI() { return *m_editor_gui; }
+        Editor::EditorGUIBase &GetEditorGUI() { return *m_editor_gui; }
 
         /**
          * @brief Log a message with file, line, and function information.
@@ -289,7 +287,7 @@ namespace HBE::Application {
          * @brief Get the current application state (Stopped, Playing, Paused).
          * @return The current application state.
          */
-        Managers::StateManager &GetAppStateManager() { return *m_loop_manager; }
+        Managers::StateManager &GetAppStateManager() { return *m_state_manager; }
 
     protected:
         /**
@@ -297,6 +295,11 @@ namespace HBE::Application {
          * Override this to initialize game-specific logic.
          */
         virtual void OnStart();
+
+        /**
+         * @bried Called once when the game is played
+         */
+        virtual void OnInit();
 
         /**
          * @brief Called before handling events each frame.
@@ -345,7 +348,7 @@ namespace HBE::Application {
         /// @brief Clean up and destroy SDL resources.
         void CleanUpSDL();
 
-        /// @brief Initialize all core managers (ECS, IScene, State, etc.).
+        /// @brief Initialize all core managers (ECS, Scene, State, etc.).
         void InitManagers();
 
         /// @brief Initialize SDL subsystems.

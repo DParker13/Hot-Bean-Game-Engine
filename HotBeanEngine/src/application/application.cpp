@@ -21,15 +21,14 @@ namespace HBE::Application {
     using namespace Listeners;
     using namespace Factories;
 
-    Application::Application(std::shared_ptr<IComponentFactory> component_factory,
-                             std::shared_ptr<ISystemFactory> system_factory,
-                             std::shared_ptr<ISceneFactory> scene_factory)
-        : m_component_factory(component_factory), m_system_factory(system_factory), m_scene_factory(scene_factory) {
+    Application::Application(std::unique_ptr<ComponentFactoryBase> component_factory,
+                             std::unique_ptr<ISystemFactory> system_factory)
+        : m_component_factory(std::move(component_factory)), m_system_factory(std::move(system_factory)) {
 
         // Setup singleton instance
         s_instance = this;
 
-        m_serialization_manager = std::make_shared<SerializationManager>();
+        m_serialization_manager = std::make_unique<SerializationManager>();
 
 #if !GAME_RELEASE_BUILD
         int config_load_result = LoadConfig();
@@ -37,7 +36,7 @@ namespace HBE::Application {
 
         // Setup logging first to capture any application initialization errors
         // TODO: Initialize logging manager sooner, but queue the logs until a directory is available
-        m_logging_manager = std::make_shared<LoggingManager>(g_config.GetLogDirectory(), g_config.GetLoggingLevel(),
+        m_logging_manager = std::make_unique<LoggingManager>(g_config.GetLogDirectory(), g_config.GetLoggingLevel(),
                                                              g_config.GetLogToConsole());
 
 #if !GAME_RELEASE_BUILD
@@ -47,9 +46,6 @@ namespace HBE::Application {
 #endif
 
         SetupRendererAndWindow();
-
-        // Initialize input event listener
-        m_input_event_listener = std::make_unique<Listeners::InputEventListener>(m_logging_manager);
 
         // Initialize application parts and layers
         InitEditor();
@@ -68,19 +64,29 @@ namespace HBE::Application {
         // Ensure scenes/systems are destroyed before SDL subsystems are torn down.
         // TODO: In editor mode, this should ask the user if they want to save the current scene before quitting.
         if (m_scene_manager && GetSceneManager().GetCurrentScene()) {
-            GetSceneManager().UnloadScene();
+            GetSceneManager().ClearCurrentScene();
+        }
+
+        // Unload the game module while the scene/ECS managers are still alive so
+        // module-owned objects (scripts, scenes) can be destroyed safely.
+        if (m_module_manager) {
+            m_module_manager->UnloadModule();
         }
 
         m_scene_manager.reset();
-        m_loop_manager.reset();
+        m_state_manager.reset();
+        m_component_factory.reset();
         m_ecs_manager.reset();
         m_event_manager.reset();
         m_audio_manager.reset();
         m_transform_manager.reset();
         m_camera_manager.reset();
         m_render_manager.reset();
-        m_input_event_listener.reset();
+        m_input_event_manager.reset();
+        m_module_manager.reset();
         m_editor_gui.reset();
+        m_serialization_manager.reset();
+        m_system_factory.reset();
 
         CleanUpSDL();
         s_instance = nullptr;
@@ -116,18 +122,21 @@ namespace HBE::Application {
     void Application::InitManagers() {
         m_ecs_manager = std::make_shared<ECSManager>(m_logging_manager);
 
+        // Module manager must exist before systems register (ScriptSystem hooks into module unload)
+        m_module_manager = std::make_unique<ModuleManager>();
+
         // Setup component and system factories
         m_component_factory->SetECSManager(m_ecs_manager);
         m_component_factory->RegisterComponents();
         m_system_factory->RegisterSystems();
-        // m_scene_factory->RegisterScenes();
 
+        m_input_event_manager = std::make_unique<InputEventManager>();
         m_scene_manager = std::make_unique<SceneManager>();
-        m_loop_manager = std::make_unique<StateManager>();
-        m_camera_manager = std::make_shared<CameraManager>();
-        m_render_manager = std::make_shared<RenderManager>(m_camera_manager);
-        m_transform_manager = std::make_shared<TransformManager>();
-        m_event_manager = std::make_shared<EventManager>();
+        m_state_manager = std::make_unique<StateManager>();
+        m_camera_manager = std::make_unique<CameraManager>();
+        m_render_manager = std::make_unique<RenderManager>();
+        m_transform_manager = std::make_unique<TransformManager>();
+        m_event_manager = std::make_unique<EventManager>();
     }
 
     void Application::InitSDL() {
@@ -198,7 +207,12 @@ namespace HBE::Application {
     // -- Getters and Setters -- //
     void Application::Log(LoggingType type, std::string_view message, const char *file, int line,
                           const char *function) {
-        GetLoggingManager().Log(type, message, file, line, function);
+        if (m_logging_manager) {
+            GetLoggingManager().Log(type, message, file, line, function);
+        }
+        else {
+            std::cout << "Logging Manager has not been initialized yet!" << std::endl;
+        }
     }
 
     void Application::SetLoggingLevel(LoggingType level) {
@@ -232,13 +246,14 @@ namespace HBE::Application {
             serializer->Serialize(CONFIG_DIRECTORY / CONFIG_NAME, g_config);
         }
         else {
-            LOG(LoggingType::WARNING, "Config file could not be found");
+            serializer->Serialize(CONFIG_DIRECTORY / CONFIG_NAME, g_config);
+            LOG(LoggingType::WARNING, "Config file could not be found, creating a new one (default settings).");
         }
     }
 
     void Application::Start() {
         // If using NoopEditorGUI, automatically start in Playing state
-        if (dynamic_cast<Editor::NoopEditorGUI *>(m_editor_gui.get()) != nullptr) {
+        if (m_is_release_build) {
             GetStateManager().QueueStateChange(ApplicationState::Playing);
         }
 
@@ -248,12 +263,16 @@ namespace HBE::Application {
             GetStateManager().UpdateGameLoopState();
 
             if (GetStateManager().IsState(ApplicationState::Playing) && GetStateManager().ShouldReloadScene()) {
-                std::shared_ptr<IScene> current_scene = GetSceneManager().GetCurrentScene();
+                std::shared_ptr<Scene> current_scene = GetSceneManager().GetCurrentScene();
                 if (!current_scene) {
                     LOG(LoggingType::WARNING, "No current scene to reload.");
                 }
                 else {
-                    GetSceneManager().UnloadScene();
+                    // Initialize systems
+                    OnInit();
+
+                    // Clear the current scene pointer so LoadScene performs a full reload
+                    GetSceneManager().ClearCurrentScene();
                     GetSceneManager().LoadScene(current_scene);
                 }
 
@@ -379,6 +398,8 @@ namespace HBE::Application {
         GetECSManager().IterateSystems(GameLoopState::OnStart);
     }
 
+    void Application::OnInit() { GetECSManager().IterateSystems(GameLoopState::OnInit); }
+
     void Application::OnPreEvent() {
         if (GetStateManager().IsState(ApplicationState::Playing)) {
             GetECSManager().IterateSystems(GameLoopState::OnPreEvent);
@@ -386,7 +407,7 @@ namespace HBE::Application {
     }
 
     void Application::OnEvent(SDL_Event &event) {
-        m_input_event_listener->OnEvent(event);
+        m_input_event_manager->OnEvent(event);
 
         // Call system OnEvent methods
         if (GetStateManager().IsState(ApplicationState::Playing)) {
@@ -414,7 +435,7 @@ namespace HBE::Application {
             m_editor_gui->OnUpdate();
         }
 
-        m_input_event_listener->OnUpdate();
+        m_input_event_manager->OnUpdate();
     }
 
     void Application::OnRender() {

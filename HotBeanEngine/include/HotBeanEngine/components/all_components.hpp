@@ -14,6 +14,7 @@
 #include <HotBeanEngine/components/input/controller.hpp>
 #include <HotBeanEngine/components/miscellaneous/camera.hpp>
 #include <HotBeanEngine/components/miscellaneous/name.hpp>
+#include <HotBeanEngine/components/miscellaneous/script.hpp>
 #include <HotBeanEngine/components/miscellaneous/transform_2d.hpp>
 #include <HotBeanEngine/components/physics/collider_2d.hpp>
 #include <HotBeanEngine/components/physics/rigidbody.hpp>

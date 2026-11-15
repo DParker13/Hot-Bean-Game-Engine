@@ -18,12 +18,6 @@ namespace HBE::Editor::Managers {
 
         void BuildProject();
 
-        /**
-         * @brief Generate a scene_factory file that contains the necessary code to register and create scenes
-         * dynamically based on their class names.
-         */
-        void GenerateSceneFactory();
-
         void GenerateReleaseMetadataFile();
 
     private:

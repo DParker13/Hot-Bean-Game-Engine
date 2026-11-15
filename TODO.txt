@@ -1,9 +1,15 @@
 Currently Working On:
-- Working on exporting game
-- Need to add a startup scene to the application.
-    + Add button to set scene as startup
+- Exporting game for release build
+- Add unit tests for binary files exports and imports
+- Add unit tests for yaml file exports and imports
 
 High Priority
+- Defer structural ECS changes (create/destroy entity, add/remove component) to a command queue flushed between systems
+    + Prevents iterator invalidation (UB) when a system hook mutates entity membership mid-loop
+    + See TODO in script_system.cpp: script hooks that spawn/destroy entities mutate m_scripts/m_entities while they are being iterated
+    + Same bug class as the scene deletion segfault in scene_window.cpp (erasing from m_scenes while iterating it)
+    + Flush after each system's hook (not end of frame) so spawns are visible to downstream systems in the same frame
+- Clean up dependencies between libraries to improve build time and remove circular dependencies
 - Fix audio to work with start/stop of the application
 - Create OnInit() in IGameLoop.
     + OnStart will only be called when the application is started/playing

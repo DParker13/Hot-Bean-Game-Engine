@@ -1,53 +1,23 @@
 /**
- * @file example_scene.cpp
+ * @file example_scene_setup_script.cpp
  * @author Daniel Parker (DParker13)
- * @brief Implementation of the example game scene.
- * Sets up the initial game scene with cameras, entities, physics, and visual components.
+ * @brief Example native script for setting up the example scene.
  * @version 0.1
- * @date 2025-06-12
+ * @date 2026-10-30
  *
- * @copyright Copyright (c) 2025
+ * @copyright Copyright (c) 2026
  */
 
-#include "example_scene.hpp"
+#include "example_scene_setup_script.hpp"
+
+#include <HotBeanEngine/application/game_module.hpp>
 #include <HotBeanEngine/components/all_components.hpp>
 #include <random>
 
-namespace Scenes {
-    using namespace HBE::Core;
+namespace Scripts {
     using namespace HBE::Components;
-    using namespace HBE::Application::Events;
 
-    void ExampleScene::SetupScene() {
-        int camera_entity = g_ecs.CreateEntity();
-
-        Transform2D camera_transform;
-        camera_transform.m_local_position = {500, 500};
-        camera_transform.m_layer = 0;
-        Camera camera;
-        camera.m_viewport_size = {0.5f, 1.0f};
-        Name camera_name;
-        camera_name.m_name = "Left Camera";
-        g_ecs.AddComponent<Transform2D>(camera_entity, camera_transform);
-        g_ecs.AddComponent<Camera>(camera_entity, camera);
-        g_ecs.AddComponent<Name>(camera_entity, camera_name);
-        g_ecs.AddComponent<Controller>(camera_entity);
-
-        int camera_entity_two = g_ecs.CreateEntity();
-
-        Transform2D camera_transform_two;
-        camera_transform_two.m_local_position = {500, 500};
-        camera_transform_two.m_layer = 0;
-        Camera camera_two;
-        camera_two.m_viewport_size = {0.5f, 1.0f};
-        camera_two.m_viewport_position = {0.5f, 0.0f};
-        Name camera_name_two;
-        camera_name_two.m_name = "Right Camera";
-        g_ecs.AddComponent<Name>(camera_entity_two, camera_name_two);
-        g_ecs.AddComponent<Transform2D>(camera_entity_two, camera_transform_two);
-        g_ecs.AddComponent<Camera>(camera_entity_two, camera_two);
-        g_ecs.AddComponent<Controller>(camera_entity_two);
-
+    void ExampleSceneSetupScript::OnStart() {
         int floor_entity = g_ecs.CreateEntity();
 
         Transform2D floor_transform;
@@ -114,45 +84,15 @@ namespace Scenes {
         Text button_text;
         button_text.m_text = "Hello World!";
         button_text.m_size = 24;
+        Script button_script;
+        button_script.m_script_name = "ButtonScript";
         g_ecs.AddComponent<Transform2D>(button_entity, button_transform);
         g_ecs.AddComponent<Interactive>(button_entity, interactive);
         g_ecs.AddComponent<Texture>(button_entity, button_texture);
         g_ecs.AddComponent<Name>(button_entity, button_name);
         g_ecs.AddComponent<Text>(button_entity, button_text);
-
-        m_event_subscription_handles.push_back(
-            g_app.GetEventManager().Subscribe<OnEnterEvent>([button_entity](const OnEnterEvent &evt) {
-                if (evt.entity_id == button_entity) {
-                    LOG(LoggingType::INFO, "Test Button entered!");
-                    auto &text = g_ecs.GetComponent<Text>(button_entity);
-                    text.m_background_color = {255, 255, 255, 255};
-                    text.MarkDirty();
-                }
-            }));
-        m_event_subscription_handles.push_back(
-            g_app.GetEventManager().Subscribe<OnExitEvent>([button_entity](const OnExitEvent &evt) {
-                if (evt.entity_id == button_entity) {
-                    LOG(LoggingType::INFO, "Test Button exited!");
-                    auto &text = g_ecs.GetComponent<Text>(button_entity);
-                    text.m_background_color = {0, 0, 0, 255};
-                    text.MarkDirty();
-                }
-            }));
-        m_event_subscription_handles.push_back(
-            g_app.GetEventManager().Subscribe<OnClickEvent>([button_entity](const OnClickEvent &evt) {
-                if (evt.entity_id == button_entity) {
-                    LOG(LoggingType::INFO, "Test Button clicked!");
-                    auto &text = g_ecs.GetComponent<Text>(button_entity);
-                    text.m_background_color = {255, 0, 0, 255};
-                    text.MarkDirty();
-                }
-            }));
+        g_ecs.AddComponent<Script>(button_entity, button_script);
     }
+} // namespace Scripts
 
-    void ExampleScene::CleanupScene() {
-        for (auto &handle : m_event_subscription_handles) {
-            g_app.GetEventManager().Unsubscribe(handle);
-        }
-        m_event_subscription_handles.clear();
-    }
-} // namespace Scenes
+HBE_REGISTER_SCRIPT_AS(Scripts::ExampleSceneSetupScript, "ExampleSceneSetupScript")

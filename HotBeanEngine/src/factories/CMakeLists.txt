@@ -1,6 +1,5 @@
 add_library(HotBeanEngine_Factories STATIC
     component_factory.cpp
-    scene_factory.cpp
     system_factory.cpp
 )
 

@@ -1,0 +1,55 @@
+# Do not edit!
+# Used as a template for the Hot Bean Engine SDK build.
+# Provides the include paths and helper function used to compile game modules
+# against this engine build at runtime (see ModuleBuilder).
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Match the engine's build type so the module ABI stays compatible
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE "@CMAKE_BUILD_TYPE@")
+endif()
+
+add_definitions(-DYAML_CPP_STATIC_DEFINE)
+
+set(HBE_MODULE_INCLUDE_DIRS
+    "@CMAKE_SOURCE_DIR@/HotBeanEngine/include"
+    "@sdl3_SOURCE_DIR@/include"
+    "@sdl3_BINARY_DIR@/include"
+    "@sdl3_BINARY_DIR@/include-revision"
+    "@sdl3_image_SOURCE_DIR@/include"
+    "@sdl3_mixer_SOURCE_DIR@/include"
+    "@sdl3_ttf_SOURCE_DIR@/include"
+    "@glm_SOURCE_DIR@"
+    "@yaml_cpp_SOURCE_DIR@/include"
+    "@box2d_SOURCE_DIR@/include"
+    "@imgui_SOURCE_DIR@"
+)
+
+# Creates a game module target from the given sources.
+#
+# Game modules are loaded by the engine with dlopen()/LoadLibrary() and resolve engine
+# symbols from the host executable (built with ENABLE_EXPORTS). They must therefore NOT
+# link against the engine's static libraries - doing so would duplicate engine state
+# (singletons, ECS managers) inside the module.
+function(hbe_add_game_module target_name output_directory)
+    add_library(${target_name} MODULE
+        "@CMAKE_SOURCE_DIR@/HotBeanEngine/src/application/cmake/module_entry.cpp"
+        ${ARGN}
+    )
+
+    set_target_properties(${target_name} PROPERTIES
+        OUTPUT_NAME "${target_name}"
+        LIBRARY_OUTPUT_DIRECTORY "${output_directory}"
+    )
+
+    target_include_directories(${target_name} PRIVATE ${HBE_MODULE_INCLUDE_DIRS})
+
+    # Engine symbols resolve from the host executable at load time
+    if(APPLE)
+        target_link_options(${target_name} PRIVATE -undefined dynamic_lookup)
+    elseif(NOT WIN32)
+        target_link_options(${target_name} PRIVATE -Wl,--allow-shlib-undefined)
+    endif()
+endfunction()

@@ -1,5 +1,5 @@
 /**
- * @file dirty_flag.hpp
+ * @file dirty_flag_base.hpp
  * @author Daniel Parker (DParker13)
  * @brief Base class for components to track when their data has changed and needs to be reprocessed.
  * @version 0.1
@@ -12,7 +12,7 @@
 
 namespace HBE::Core {
     /// @brief Base class for components to track when their data has changed and needs to be reprocessed.
-    class DirtyFlag {
+    class DirtyFlagBase {
     private:
         bool m_dirty = true; // Initialize as dirty so new components get processed
 

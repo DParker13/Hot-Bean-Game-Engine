@@ -1,7 +1,7 @@
 /**
  * @file scene_manager.cpp
  * @author Daniel Parker (DParker13)
- * @brief IScene manager for handling scene loading and unloading.
+ * @brief Scene manager for handling scene loading and unloading.
  * @version 0.1
  * @date 2025-02-23
  *
@@ -12,8 +12,8 @@
 #include <HotBeanEngine/application/managers/scene_manager.hpp>
 
 namespace HBE::Application::Managers {
-    void SceneManager::LoadScene(std::shared_ptr<IScene> scene) {
-        assert(scene && "IScene is null.");
+    void SceneManager::LoadScene(std::shared_ptr<Scene> scene) {
+        assert(scene && "Scene is null.");
 
         auto serializer = g_app.GetSerializationManager().GetSerializer("EntitySerializer");
         if (!serializer) {
@@ -30,6 +30,10 @@ namespace HBE::Application::Managers {
         if (m_current_scene && m_current_scene != scene) {
             UnloadScene();
         }
+        else if (m_current_scene == scene) {
+            LOG(LoggingType::INFO, "Scene is already loaded: " + m_current_scene->m_name);
+            return;
+        }
 
         m_current_scene = scene;
 
@@ -42,8 +46,6 @@ namespace HBE::Application::Managers {
         g_ecs.IterateSystems(GameLoopState::OnStart);
 
         LOG(LoggingType::INFO, "Scene loaded.");
-
-        m_current_scene->SetupScene();
     }
 
     void SceneManager::UnloadScene() {
@@ -52,15 +54,20 @@ namespace HBE::Application::Managers {
         LOG(LoggingType::INFO, "Unloading scene \"" + m_current_scene->m_name + "\" to file");
         LOG(LoggingType::INFO, "Scene path: " + m_current_scene->m_scene_path.string());
 
-        // Call scene cleanup before destroying entities to allow systems to release resources
-        m_current_scene->CleanupScene();
-
+        // Scene teardown happens through entity destruction (e.g. script OnDestroy hooks)
         g_ecs.DestroyAllEntities();
     }
 
-    std::shared_ptr<IScene> SceneManager::GetCurrentScene() const { return m_current_scene; }
+    void SceneManager::ClearCurrentScene() {
+        if (m_current_scene) {
+            UnloadScene();
+            m_current_scene.reset();
+        }
+    }
 
-    bool SceneManager::IsSceneRegistered(std::shared_ptr<IScene> scene) {
+    std::shared_ptr<Scene> SceneManager::GetCurrentScene() const { return m_current_scene; }
+
+    bool SceneManager::IsSceneRegistered(std::shared_ptr<Scene> scene) {
         if (!scene) {
             LOG(LoggingType::ERROR, "Scene is null");
             return false;
@@ -71,7 +78,12 @@ namespace HBE::Application::Managers {
 
     bool SceneManager::IsSceneRegistered(std::string_view name) { return m_scenes.count(std::string(name)) > 0; }
 
-    void SceneManager::RegisterScene(std::shared_ptr<IScene> scene) {
+    std::shared_ptr<Scene> SceneManager::GetRegisteredScene(std::string_view name) {
+        auto it = m_scenes.find(std::string(name));
+        return it != m_scenes.end() ? it->second : nullptr;
+    }
+
+    void SceneManager::RegisterScene(std::shared_ptr<Scene> scene) {
         if (IsSceneRegistered(scene)) {
             LOG(LoggingType::WARNING, "Scene with that name already registered!");
             return;
@@ -80,7 +92,7 @@ namespace HBE::Application::Managers {
         m_scenes.emplace(scene->m_name, scene);
     }
 
-    void SceneManager::UnregisterScene(std::shared_ptr<IScene> scene) {
+    void SceneManager::UnregisterScene(std::shared_ptr<Scene> scene) {
         if (!IsSceneRegistered(scene)) {
             LOG(LoggingType::WARNING, "Scene with that name isn't registered!");
             return;
@@ -89,7 +101,16 @@ namespace HBE::Application::Managers {
         m_scenes.erase(scene->m_name);
     }
 
-    void SceneManager::RemoveScene(std::shared_ptr<IScene> scene) {
+    void SceneManager::UnregisterScene(std::string_view name) {
+        if (!IsSceneRegistered(name)) {
+            LOG(LoggingType::WARNING, "Scene with that name isn't registered!");
+            return;
+        }
+
+        m_scenes.erase(std::string(name));
+    }
+
+    void SceneManager::RemoveScene(std::shared_ptr<Scene> scene) {
         assert(scene && "Scene is null.");
 
         RemoveScene(scene->m_name);
@@ -105,7 +126,7 @@ namespace HBE::Application::Managers {
         m_scenes.erase(name);
     }
 
-    void SceneManager::SwitchScene(std::shared_ptr<IScene> scene) {
+    void SceneManager::SwitchScene(std::shared_ptr<Scene> scene) {
         assert(scene && "Scene is null.");
 
         SwitchScene(scene->m_name);

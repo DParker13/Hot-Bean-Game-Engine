@@ -4,10 +4,10 @@
  */
 #pragma once
 
-#include <HotBeanEngine/editor/ieditor_gui.hpp>
+#include <HotBeanEngine/editor/editor_gui_base.hpp>
 
 namespace HBE::Editor {
-    class NoopEditorGUI : public IEditorGUI {
+    class NoopEditorGUI : public EditorGUIBase {
     public:
         NoopEditorGUI() = default;
         ~NoopEditorGUI() = default;
@@ -17,6 +17,7 @@ namespace HBE::Editor {
         void OnLog(Core::LoggingType /*level*/, std::string_view /*message*/) {}
 
         void OnStart() {}
+        void OnInit() {}
         void OnPreEvent() {}
         void OnEvent(SDL_Event & /*event*/) {}
         void OnWindowResize(SDL_Event & /*event*/) {}

@@ -30,7 +30,7 @@ namespace HBE::Systems {
      * @brief Manages UI elements (Buttons, Checkboxes, etc).
      * Renders element to their texture and handles user interaction.
      */
-    class TextSystem : public Core::GameSystem<Transform2D, Texture, Text> {
+    class TextSystem : public Core::GameSystemBase<Transform2D, Texture, Text> {
     public:
         DEFINE_NAME("Text System")
 

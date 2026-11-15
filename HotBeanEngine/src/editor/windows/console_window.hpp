@@ -10,7 +10,7 @@
 #pragma once
 
 #include <HotBeanEngine/application/listeners/ilog_listener.hpp>
-#include <HotBeanEngine/editor/iwindow.hpp>
+#include <HotBeanEngine/editor/window_base.hpp>
 #include <deque>
 #include <imgui.h>
 #include <mutex>
@@ -23,7 +23,7 @@ namespace HBE::Editor {
      * Displays debug output and application messages.
      * Provides a centralized location for viewing log messages and diagnostics.
      */
-    class ConsoleWindow : public IWindow, public Application::Listeners::ILogListener {
+    class ConsoleWindow : public WindowBase, public Application::Listeners::ILogListener {
     private:
         // Buffer to store log messages with their logging type
         std::deque<std::pair<HBE::Core::LoggingType, std::string>> m_log_buffer;

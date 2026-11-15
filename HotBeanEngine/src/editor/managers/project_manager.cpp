@@ -13,9 +13,9 @@
 #include <yaml-cpp/yaml.h>
 
 #include <HotBeanEngine/application/application.hpp>
-#include <HotBeanEngine/application/scene.hpp>
 
 #include "../editor_utils.hpp"
+#include "module_builder.hpp"
 #include "project_manager.hpp"
 
 namespace HBE::Editor::Managers {
@@ -79,6 +79,26 @@ namespace HBE::Editor::Managers {
                 g_app.GetSerializationManager().GetSerializer("BasicSerializer");
             serializer->Deserialize(path, m_project);
 
+            // Unload any previously loaded game module and load the new project's module (if declared)
+            auto &module_manager = g_app.GetModuleManager();
+            module_manager.UnloadModule();
+            if (!m_project.m_module.empty() || !m_project.m_sources.empty()) {
+                // Compile the module from the project's listed sources (no-op when up to date)
+                if (!ModuleBuilder::BuildModule(m_project)) {
+                    LOG(LoggingType::ERROR, "Game module build failed for project: " + m_project.m_name);
+                }
+
+                std::filesystem::path module_path =
+                    m_project.m_module.empty() ? std::filesystem::path("bin/game_module") : m_project.m_module;
+                if (module_path.is_relative()) {
+                    module_path = m_project.m_directory / module_path;
+                }
+
+                if (!module_manager.LoadModule(module_path)) {
+                    LOG(LoggingType::ERROR, "Failed to load game module for project: " + m_project.m_name);
+                }
+            }
+
             // Scenes (list of scene yaml paths)
             // TODO: This should work with all serializers
             if (m_project.m_scenes.size() > 0) {
@@ -92,16 +112,24 @@ namespace HBE::Editor::Managers {
                         continue;
                     }
 
-                    std::shared_ptr<IScene> scene = std::make_shared<Application::Scene>();
+                    std::shared_ptr<Scene> scene = std::make_shared<Core::Scene>();
 
                     serializer->Deserialize(scene_path, *scene);
 
-                    if (!scene->m_name.empty() && !scene_path.empty()) {
-                        g_app.GetSceneManager().RegisterScene(scene);
+                    // Prefer a scene instance registered by the game module (same name) over a generic scene
+                    auto &scene_manager = g_app.GetSceneManager();
+                    if (auto registered_scene = scene_manager.GetRegisteredScene(scene->m_name)) {
+                        scene = registered_scene;
+                        serializer->Deserialize(scene_path, *scene); // Updates name/path of module scene
+                    }
+                    else if (!scene->m_name.empty() && !scene_path.empty()) {
+                        scene_manager.RegisterScene(scene);
+                    }
 
+                    if (!scene->m_name.empty() && !scene_path.empty()) {
                         // Load the first scene immediately after registration to set it as the active scene
                         if (!first_scene_loaded) {
-                            g_app.GetSceneManager().LoadScene(scene);
+                            scene_manager.LoadScene(scene);
                             first_scene_loaded = true;
                         }
                     }

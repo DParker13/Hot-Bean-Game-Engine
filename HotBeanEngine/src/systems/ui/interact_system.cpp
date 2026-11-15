@@ -23,7 +23,7 @@ namespace HBE::Systems {
             auto &button = g_ecs.GetComponent<Interactive>(entity);
             auto &texture = g_ecs.GetComponent<Texture>(entity);
 
-            auto mouse_buttons_pressed = g_app.GetInputEventListener().GetMouseButtonsPressed();
+            auto mouse_buttons_pressed = g_app.GetInputEventManager().GetMouseButtonsPressed();
 
             // Only process click if we received a mouse click event and the left mouse button is currently pressed
             if (mouse_buttons_pressed.find(SDL_BUTTON_LEFT) == mouse_buttons_pressed.end()) {

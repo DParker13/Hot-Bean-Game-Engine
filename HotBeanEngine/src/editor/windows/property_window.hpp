@@ -14,7 +14,7 @@
 
 #include <HotBeanEngine/application/application.hpp>
 #include <HotBeanEngine/editor/iproperty_renderable.hpp>
-#include <HotBeanEngine/editor/iwindow.hpp>
+#include <HotBeanEngine/editor/window_base.hpp>
 
 namespace HBE::Editor {
     /**
@@ -24,12 +24,12 @@ namespace HBE::Editor {
      * Displays and manages component properties with collapsible sections.
      * Allows users to inspect and modify properties of selected entities.
      */
-    class PropertyWindow : public IWindow {
+    class PropertyWindow : public WindowBase {
     private:
         std::vector<std::pair<std::string, IPropertyRenderable *>> m_properties;
 
     public:
-        PropertyWindow() : IWindow("Properties") {}
+        PropertyWindow() : WindowBase("Properties") {}
         ~PropertyWindow() = default;
 
         void RenderWindow() override;

@@ -16,7 +16,7 @@
 
 #pragma once
 
-#include <HotBeanEngine/application/listeners/component_listener.hpp>
+#include <HotBeanEngine/application/listeners/component_listener_base.hpp>
 #include <HotBeanEngine/application/managers/component_manager.hpp>
 #include <HotBeanEngine/application/managers/entity_manager.hpp>
 #include <HotBeanEngine/application/managers/system_manager.hpp>
@@ -26,7 +26,7 @@ namespace HBE::Application::Managers {
     using Core::EntityID;
     using Core::IArchetype;
     using Core::Signature;
-    using Listeners::ComponentListener;
+    using Listeners::ComponentListenerBase;
 
     /**
      * @brief Coordinates between entity, component, and system managers.
@@ -36,7 +36,7 @@ namespace HBE::Application::Managers {
         std::unique_ptr<EntityManager> m_entity_manager;
         std::shared_ptr<ComponentManager> m_component_manager;
         std::unique_ptr<SystemManager> m_system_manager;
-        std::vector<Listeners::ComponentListener *> m_component_listeners;
+        std::vector<Listeners::ComponentListenerBase *> m_component_listeners;
 
     public:
         std::shared_ptr<LoggingManager> m_logging_manager;
@@ -329,14 +329,14 @@ namespace HBE::Application::Managers {
          * @brief Register a listener to receive component change notifications.
          * @param listener The listener to register.
          */
-        void RegisterComponentListener(ComponentListener *listener);
+        void RegisterComponentListener(ComponentListenerBase *listener);
 
         /**
          * @brief Notify all listeners that a component was added to an entity.
          * @param entity The entity ID that was added.
          */
         void NotifyComponentAdded(ComponentID component_id, EntityID entity) {
-            for (ComponentListener *listener : m_component_listeners) {
+            for (ComponentListenerBase *listener : m_component_listeners) {
                 const auto &listened_components = listener->GetListenedComponents();
                 if (listened_components.count(component_id)) {
                     // Check if entity now has all components the listener is interested in
@@ -359,7 +359,7 @@ namespace HBE::Application::Managers {
          * @param entity The entity ID that was removed.
          */
         void NotifyComponentRemoved(EntityID entity) {
-            for (ComponentListener *listener : m_component_listeners) {
+            for (ComponentListenerBase *listener : m_component_listeners) {
                 const auto &listened_components = listener->GetListenedComponents();
                 // Check if entity still has all components the listener is interested in
                 bool has_all_components = true;

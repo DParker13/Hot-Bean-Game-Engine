@@ -23,7 +23,7 @@ namespace HBE::Systems {
     /**
      * @brief System for 2D collision detection.
      */
-    class CollisionSystem : public Core::GameSystem<Transform2D, RigidBody, Collider2D> {
+    class CollisionSystem : public Core::GameSystemBase<Transform2D, RigidBody, Collider2D> {
     public:
         DEFINE_NAME("Collision System")
 

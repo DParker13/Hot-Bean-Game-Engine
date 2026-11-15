@@ -4,7 +4,9 @@ add_library(HotBeanEngine_Managers STATIC
     component_manager.cpp
     ecs_manager.cpp
     entity_manager.cpp
+    input_event_manager.cpp
     logging_manager.cpp
+    module_manager.cpp
     render_manager.cpp
     scene_manager.cpp
     serialization_manager.cpp
@@ -24,6 +26,7 @@ target_include_directories(HotBeanEngine_Managers PUBLIC
 )
 
 target_link_libraries(HotBeanEngine_Managers PUBLIC
+    HotBeanEngine_Serializers
     HotBeanEngine_Systems
     HotBeanEngine_Components
     HotBeanEngine_Utilities

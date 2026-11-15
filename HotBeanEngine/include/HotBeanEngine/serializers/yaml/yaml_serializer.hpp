@@ -12,7 +12,7 @@
 #include <HotBeanEngine/serializers/yaml/yaml_serialization_reader.hpp>
 #include <HotBeanEngine/serializers/yaml/yaml_serialization_writer.hpp>
 
-#include <HotBeanEngine/factories/icomponent_factory.hpp>
+#include <HotBeanEngine/factories/component_factory_base.hpp>
 
 namespace HBE::Serializers {
     /**

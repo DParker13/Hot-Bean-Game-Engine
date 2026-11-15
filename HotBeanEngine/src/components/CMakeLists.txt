@@ -3,6 +3,7 @@ add_library(HotBeanEngine_Components STATIC
     input/controller.cpp
     miscellaneous/camera.cpp
     miscellaneous/name.cpp
+    miscellaneous/script.cpp
     miscellaneous/transform_2d.cpp
     physics/collider_2d.cpp
     physics/rigidbody.cpp

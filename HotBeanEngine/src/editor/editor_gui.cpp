@@ -120,7 +120,7 @@ namespace HBE::Editor {
         m_windows.emplace(new_project_window->m_name, new_project_window); // New project dialog (not docked)
         m_windows.emplace(project_window->m_name, project_window);         // Project window (not docked)
         m_windows.emplace(config_window->m_name, config_window);           // Config window (not docked)
-        m_windows.emplace(scene_window->m_name, scene_window);             // IScene window (not docked)
+        m_windows.emplace(scene_window->m_name, scene_window);             // Scene window (not docked)
 
         // If no startup project path is specified, open the new project window by default
         if (g_config.GetStartupProjectPath().empty()) {
@@ -190,8 +190,8 @@ namespace HBE::Editor {
         if (g_app.GetAppStateManager().GetState() == Application::Managers::ApplicationState::Paused ||
             g_app.GetAppStateManager().GetState() == Application::Managers::ApplicationState::Stopped) {
             // Check for Ctrl+s to save the project
-            if (g_app.GetInputEventListener().GetKeysPressed().count(SDLK_LCTRL) > 0 &&
-                g_app.GetInputEventListener().GetKeysPressed().count(SDLK_S) > 0) {
+            if (g_app.GetInputEventManager().GetKeysPressed().count(SDLK_LCTRL) > 0 &&
+                g_app.GetInputEventManager().GetKeysPressed().count(SDLK_S) > 0) {
                 m_project_manager->SaveProject();
             }
         }
@@ -292,7 +292,7 @@ namespace HBE::Editor {
 
         Transform2D &editor_camera_transform = g_app.GetEditorGUI().GetEditorCameraTransform();
         Camera &editor_camera = g_app.GetEditorGUI().GetEditorCamera();
-        auto keys_pressed = g_app.GetInputEventListener().GetKeysPressed();
+        auto keys_pressed = g_app.GetInputEventManager().GetKeysPressed();
 
         // Keyboard input
         if (keys_pressed.size() > 0) {
@@ -316,8 +316,8 @@ namespace HBE::Editor {
         }
 
         // Mouse drag input
-        auto mouse_position = g_app.GetInputEventListener().GetMousePosition();
-        auto mouse_buttons = g_app.GetInputEventListener().GetMouseButtonsPressed();
+        auto mouse_position = g_app.GetInputEventManager().GetMousePosition();
+        auto mouse_buttons = g_app.GetInputEventManager().GetMouseButtonsPressed();
 
         bool left_button_pressed = mouse_buttons.find(SDL_BUTTON_LEFT) != mouse_buttons.end();
 
@@ -341,7 +341,7 @@ namespace HBE::Editor {
         }
 
         // Mouse wheel zoom
-        float wheel_delta = g_app.GetInputEventListener().GetMouseWheelDelta();
+        float wheel_delta = g_app.GetInputEventManager().GetMouseWheelDelta();
         if (wheel_delta != 0.0f) {
             const float zoom_speed = 0.1f;
             float zoom_factor = 1.0f + (wheel_delta * zoom_speed);

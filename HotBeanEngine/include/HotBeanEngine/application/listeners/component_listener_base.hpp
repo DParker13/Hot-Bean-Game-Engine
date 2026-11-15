@@ -1,5 +1,5 @@
 /**
- * @file component_listener.hpp
+ * @file component_listener_base.hpp
  * @author Daniel Parker (DParker13)
  * @brief Interface for objects that need to track entity lifecycle events.
  * @version 0.1
@@ -20,13 +20,13 @@ namespace HBE::Application::Listeners {
      * Implement this base class to receive notifications when entities gain or lose components.
      * Register with ECSManager via RegisterComponentListener.
      */
-    class ComponentListener {
+    class ComponentListenerBase {
     private:
         std::unordered_set<Core::ComponentID> m_listened_components =
             {}; /// Set of component IDs this listener is interested in
 
     public:
-        ~ComponentListener() = default;
+        ~ComponentListenerBase() = default;
 
         /**
          * @brief Sets the set of component IDs this listener is interested in.

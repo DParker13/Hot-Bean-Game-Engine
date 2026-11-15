@@ -2,7 +2,7 @@
 
 #include <HotBeanEngine/application/application.hpp>
 
-struct TestSystem2 : public HBE::Core::GameSystem<> {
+struct TestSystem2 : public HBE::Core::GameSystemBase<> {
     DEFINE_NAME("TestSystem2");
     TestSystem2() = default;
 

@@ -3,6 +3,7 @@ add_executable(HotBeanEngine_Managers_Test
     component_manager_test.cpp
     system_manager_test.cpp
     entity_manager_test.cpp
+    event_manager_test.cpp
     sparse_set_test.cpp
     yaml_serialization_reader_test.cpp
 )

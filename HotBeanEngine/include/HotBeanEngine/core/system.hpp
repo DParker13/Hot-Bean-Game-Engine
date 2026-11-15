@@ -35,6 +35,7 @@ namespace HBE::Core {
 
         // GameLoop
         virtual void OnStart() {};
+        virtual void OnInit() {};
         virtual void OnPreEvent() {};
         virtual void OnEvent(SDL_Event &event) {};
         virtual void OnWindowResize(SDL_Event &event) {};
@@ -45,8 +46,8 @@ namespace HBE::Core {
     };
 
     template <typename... Components>
-    struct GameSystem : public SystemBase {
-        // GameSystem is a helper class that automatically sets signature from template params
+    struct GameSystemBase : public SystemBase {
+        // GameSystemBase is a helper class that automatically sets signature from template params
         virtual std::vector<std::string_view> GetRequiredComponents() const final {
             std::vector<std::string_view> required_components;
             (..., required_components.push_back(Components::StaticGetName()));

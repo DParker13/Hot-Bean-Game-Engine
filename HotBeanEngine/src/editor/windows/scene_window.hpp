@@ -23,21 +23,21 @@ namespace HBE::Editor {
      *
      * Displays scenes and allows you to load and manage them.
      */
-    class SceneWindow : public IWindow {
+    class SceneWindow : public WindowBase {
     private:
         std::shared_ptr<Managers::ProjectManager> m_project_manager;
 
     public:
         SceneWindow(std::shared_ptr<Managers::ProjectManager> project_manager)
-            : IWindow("Scenes"), m_project_manager(project_manager) {}
+            : WindowBase("Scenes"), m_project_manager(project_manager) {}
         ~SceneWindow() = default;
 
         virtual void RenderWindow() override;
 
         void AddScene();
-        void RemoveScene(std::shared_ptr<Core::IScene> scene);
+        void RemoveScene(std::shared_ptr<Core::Scene> scene);
 
     private:
-        void RenderSceneList(std::shared_ptr<Core::IScene> current_scene);
+        void RenderSceneList(std::shared_ptr<Core::Scene> current_scene);
     };
 } // namespace HBE::Editor

@@ -21,7 +21,7 @@ namespace HBE::Application::Managers {
 #if GAME_RELEASE_BUILD
         // BINARY
         RegisterSerializer("BasicSerializer", std::make_shared<BinarySerializer>());
-        RegisterSerializer("EntitySerializer", std::make_shared<BinaryEntitySerializer>())
+        RegisterSerializer("EntitySerializer", std::make_shared<BinaryEntitySerializer>());
 #else
         // YAML
         RegisterSerializer("BasicSerializer", std::make_shared<YamlSerializer>());

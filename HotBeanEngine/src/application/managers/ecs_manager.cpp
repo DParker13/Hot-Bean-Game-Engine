@@ -211,7 +211,7 @@ namespace HBE::Application::Managers {
      */
     const Signature &ECSManager::GetSignature(EntityID entity) const { return m_entity_manager->GetSignature(entity); }
 
-    void ECSManager::RegisterComponentListener(ComponentListener *listener) {
+    void ECSManager::RegisterComponentListener(ComponentListenerBase *listener) {
         if (listener) {
             m_component_listeners.push_back(listener);
         }

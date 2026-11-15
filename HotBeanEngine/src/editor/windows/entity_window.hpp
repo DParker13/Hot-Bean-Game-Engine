@@ -22,13 +22,13 @@ namespace HBE::Editor {
      * Displays entities organized by their systems.
      * Allows users to select entities and view/edit their component properties.
      */
-    class EntityWindow : public IWindow {
+    class EntityWindow : public WindowBase {
     private:
         std::shared_ptr<PropertyWindow> m_property_window = nullptr;
 
     public:
         EntityWindow(std::shared_ptr<PropertyWindow> property_window)
-            : IWindow("Entities"), m_property_window(property_window) {}
+            : WindowBase("Entities"), m_property_window(property_window) {}
         ~EntityWindow() = default;
 
         virtual void RenderWindow() override;
