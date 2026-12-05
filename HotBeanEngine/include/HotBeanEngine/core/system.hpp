@@ -35,7 +35,6 @@ namespace HBE::Core {
 
         // GameLoop
         virtual void OnStart() {};
-        virtual void OnInit() {};
         virtual void OnPreEvent() {};
         virtual void OnEvent(SDL_Event &event) {};
         virtual void OnWindowResize(SDL_Event &event) {};

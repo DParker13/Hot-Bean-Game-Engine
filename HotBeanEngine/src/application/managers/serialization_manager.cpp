@@ -1,8 +1,8 @@
 #include <HotBeanEngine/application/application.hpp>
 #include <HotBeanEngine/application/managers/serialization_manager.hpp>
 
-// BINARY
 #if GAME_RELEASE_BUILD
+    // BINARY
     #include <HotBeanEngine/serializers/binary/binary_entity_serializer.hpp> // Entity
     #include <HotBeanEngine/serializers/binary/binary_serializer.hpp>        // Basic
 #else

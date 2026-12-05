@@ -35,7 +35,7 @@ namespace HBE::Systems {
         size_t m_pre_unload_callback_id = 0;
 
     public:
-        DEFINE_NAME("ScriptSystem")
+        DEFINE_NAME("Script System")
 
         ScriptSystem();
         ~ScriptSystem() override;

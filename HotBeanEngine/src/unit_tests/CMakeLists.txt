@@ -6,6 +6,7 @@ add_executable(HotBeanEngine_Managers_Test
     event_manager_test.cpp
     sparse_set_test.cpp
     yaml_serialization_reader_test.cpp
+    binary_serializer_test.cpp
 )
 
 target_include_directories(HotBeanEngine_Managers_Test PRIVATE

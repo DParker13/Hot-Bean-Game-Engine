@@ -9,8 +9,6 @@
  */
 #pragma once
 
-#include <vector>
-
 #include <HotBeanEngine/HotBeanEngine.hpp>
 
 namespace Scripts {

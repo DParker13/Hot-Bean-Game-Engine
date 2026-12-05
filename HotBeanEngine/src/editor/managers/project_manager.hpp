@@ -28,6 +28,8 @@ namespace HBE::Editor::Managers {
         void LoadProject(const std::filesystem::path &path);
         void SaveProject();
         std::vector<std::filesystem::path> GetProjectFiles() const { return m_project_files; }
+        void AddFile(const std::filesystem::path &start_directory = {});
+        void RemoveFile(std::filesystem::path file);
 
     private:
         void LoadProject();

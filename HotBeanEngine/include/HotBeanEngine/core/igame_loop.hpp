@@ -15,8 +15,7 @@
 namespace HBE::Core {
     /// @brief Interface for the game loop structure.
     struct IGameLoop {
-        virtual void OnStart() = 0; // Called once when the application starts
-        virtual void OnInit() = 0;  // Called once after the ECS is ready
+        virtual void OnStart() = 0;
         virtual void OnPreEvent() = 0;
         virtual void OnEvent(SDL_Event &event) = 0;
         virtual void OnWindowResize(SDL_Event &event) = 0;
@@ -28,7 +27,6 @@ namespace HBE::Core {
     /// @brief Enumeration of game loop states.
     enum class GameLoopState {
         OnStart,
-        OnInit,
         OnPreEvent,
         OnEvent,
         OnWindowResize,

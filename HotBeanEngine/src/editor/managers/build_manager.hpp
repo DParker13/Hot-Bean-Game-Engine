@@ -17,14 +17,12 @@ namespace HBE::Editor::Managers {
         ~BuildManager();
 
         void BuildProject();
-
-        void GenerateReleaseMetadataFile();
+        bool IsBuildInProgress() const;
 
     private:
-        /**
-         * @brief Compile all yaml scenes into binary files.
-         */
-        void GenerateSceneBinaries();
+        /// @brief Generate binary files for all scenes.
+        /// @return false if the output directory cannot be created.
+        bool GenerateSceneBinaries();
         std::filesystem::path GetRootDir() const;
         std::filesystem::path GetBuildDir() const;
     };

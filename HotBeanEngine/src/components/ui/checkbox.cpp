@@ -36,9 +36,9 @@ namespace HBE::Components {
         }
         out.Write("foreground_color", m_foreground_color);
         out.Write("background_color", m_background_color);
-        out.Write("size", (int)m_size);
-        out.Write("style", (int)m_style);
-        out.Write("wrapping_width", (int)m_wrapping_width);
+        out.Write("size", m_size);
+        out.Write("style", m_style);
+        out.Write("wrapping_width", m_wrapping_width);
         out.EndSection();
     }
 

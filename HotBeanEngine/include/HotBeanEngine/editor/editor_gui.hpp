@@ -10,17 +10,13 @@
 
 #pragma once
 
-#include <backends/imgui_impl_sdl3.h>
-#include <backends/imgui_impl_sdlrenderer3.h>
-#include <imgui.h>
-#include <imgui_internal.h>
-
 #include <HotBeanEngine/editor/editor_gui_base.hpp>
-#include <HotBeanEngine/editor/window_base.hpp>
+#include <map>
 
 namespace HBE::Editor {
     class Menu;
     class ControlBar;
+    class WindowBase;
     namespace Managers {
         class ProjectManager;
         class BuildManager;
@@ -51,14 +47,13 @@ namespace HBE::Editor {
 
     public:
         EditorGUI();
-        ~EditorGUI();
+        ~EditorGUI() override;
 
         void InitEditorGUI() override;
         void OnApplicationReady() override;
         void OnLog(Core::LoggingType level, std::string_view message) override;
 
         virtual void OnStart() override {};
-        virtual void OnInit() override {};
         virtual void OnPreEvent() override {};
         virtual void OnEvent(SDL_Event &event) override;
         virtual void OnWindowResize(SDL_Event &event) override;

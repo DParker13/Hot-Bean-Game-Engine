@@ -47,11 +47,19 @@ namespace HBE::Editor::Managers {
             return target_name;
         }
 
+        /// @brief Resolve a file path against a base directory, returning an absolute path.
+        /// @param base The base directory to resolve against.
+        /// @param path The file path to resolve.
+        /// @return The resolved absolute file path.
         std::filesystem::path ResolveAgainst(const std::filesystem::path &base, const std::filesystem::path &path) {
             return path.is_absolute() ? path : base / path;
         }
 
         /// @brief Generate the CMakeLists.txt content for the module build.
+        /// @param target_name The name of the CMake target for the module.
+        /// @param output_directory The directory where the module will be built.
+        /// @param sources The list of source files for the module.
+        /// @return A string containing the generated CMakeLists.txt content.
         std::string GenerateCMakeLists(const std::string &target_name, const std::filesystem::path &output_directory,
                                        const std::vector<std::filesystem::path> &sources) {
             std::ostringstream out;
@@ -62,6 +70,10 @@ namespace HBE::Editor::Managers {
             out << "hbe_add_game_module(" << target_name << "\n";
             out << "    \"" << output_directory.generic_string() << "\"\n";
             for (const auto &source : sources) {
+                if (!std::filesystem::exists(source)) {
+                    LOG(LoggingType::WARNING, "Source file does not exist: " + source.string());
+                    continue;
+                }
                 out << "    \"" << source.generic_string() << "\"\n";
             }
             out << ")\n";
@@ -69,7 +81,9 @@ namespace HBE::Editor::Managers {
             return out.str();
         }
 
-        /// @brief Read a file's content, returning an empty string if it doesn't exist.
+        /// @brief Read the content of a file into a string.
+        /// @param path The path to the file to read.
+        /// @return A string containing the file's content, or an empty string if the file could not be opened.
         std::string ReadFileContent(const std::filesystem::path &path) {
             std::ifstream file(path);
             if (!file.is_open()) {
@@ -82,6 +96,9 @@ namespace HBE::Editor::Managers {
         }
     } // namespace
 
+    /// @brief Build the game module for the specified project using its listed sources and module path.
+    /// @param project The project containing the module information and source files.
+    /// @return True if the module was successfully built, false otherwise.
     bool ModuleBuilder::BuildModule(const Core::Project &project) {
         if (project.m_sources.empty()) {
             return true;

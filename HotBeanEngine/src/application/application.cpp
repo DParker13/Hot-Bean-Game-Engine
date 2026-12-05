@@ -57,14 +57,32 @@ namespace HBE::Application {
         // Register component listeners for OnComponentAdded and OnComponentRemoved events
         RegisterComponentListeners();
 
+#if GAME_RELEASE_BUILD
+        // The game module should be in the same location as the executable.
+        if (GetModuleManager().LoadModule("./game_module")) {
+            auto &scene_manager = GetSceneManager();
+            scene_manager.RegisterAllScenesInDirectory("./assets/scenes");
+
+            if (!scene_manager.m_scenes.empty()) {
+                scene_manager.LoadScene(scene_manager.m_scenes.begin()->second);
+            }
+            else {
+                LOG_CORE(LoggingType::WARNING, "No scenes registered in the directory.");
+            }
+        }
+        else {
+            LOG_CORE(LoggingType::ERROR, "Failed to load game module.");
+        }
+#else
         m_editor_gui->OnApplicationReady();
+#endif
     }
 
     Application::~Application() {
         // Ensure scenes/systems are destroyed before SDL subsystems are torn down.
         // TODO: In editor mode, this should ask the user if they want to save the current scene before quitting.
         if (m_scene_manager && GetSceneManager().GetCurrentScene()) {
-            GetSceneManager().ClearCurrentScene();
+            GetSceneManager().UnloadScene();
         }
 
         // Unload the game module while the scene/ECS managers are still alive so
@@ -240,24 +258,11 @@ namespace HBE::Application {
         }
     }
 
-    void Application::SaveConfig() {
-        std::shared_ptr<ISerializer> serializer = GetSerializationManager().GetSerializer("BasicSerializer");
-        if (serializer->FileExists(CONFIG_DIRECTORY / CONFIG_NAME)) {
-            serializer->Serialize(CONFIG_DIRECTORY / CONFIG_NAME, g_config);
-        }
-        else {
-            serializer->Serialize(CONFIG_DIRECTORY / CONFIG_NAME, g_config);
-            LOG(LoggingType::WARNING, "Config file could not be found, creating a new one (default settings).");
-        }
-    }
-
     void Application::Start() {
         // If using NoopEditorGUI, automatically start in Playing state
         if (m_is_release_build) {
             GetStateManager().QueueStateChange(ApplicationState::Playing);
         }
-
-        OnStart();
 
         while (!m_quit) {
             GetStateManager().UpdateGameLoopState();
@@ -268,15 +273,13 @@ namespace HBE::Application {
                     LOG(LoggingType::WARNING, "No current scene to reload.");
                 }
                 else {
-                    // Initialize systems
-                    OnInit();
-
                     // Clear the current scene pointer so LoadScene performs a full reload
-                    GetSceneManager().ClearCurrentScene();
+                    GetSceneManager().UnloadScene();
                     GetSceneManager().LoadScene(current_scene);
                 }
 
                 GetStateManager().ClearReloadFlag();
+                OnStart();
             }
 
             UpdateDeltaTime();
@@ -393,12 +396,7 @@ namespace HBE::Application {
         // State renderState = m_currentState * alpha + m_previousState * (1.0 - alpha);
     }
 
-    void Application::OnStart() {
-        // This is also called when a scene is loaded. (Should this just be removed?)
-        GetECSManager().IterateSystems(GameLoopState::OnStart);
-    }
-
-    void Application::OnInit() { GetECSManager().IterateSystems(GameLoopState::OnInit); }
+    void Application::OnStart() { GetECSManager().IterateSystems(GameLoopState::OnStart); }
 
     void Application::OnPreEvent() {
         if (GetStateManager().IsState(ApplicationState::Playing)) {

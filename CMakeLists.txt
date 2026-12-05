@@ -76,9 +76,6 @@ FetchContent_Declare(
 
 # Game release build setting (removes editor and modifies the build to be suitable for a release version of the game)
 option(GAME_RELEASE_BUILD "${PROJECT_NAME}: Enable game release build" OFF)
-set(BUILD_DIRECTORY "${CMAKE_BINARY_DIR}" CACHE PATH "Build directory" FORCE)
-set(SCENE_SOURCE_FILES "${CMAKE_SOURCE_DIR}/HotBeanEngine/scenes" CACHE PATH "Scene source files" FORCE)
-set(SCENE_INCLUDE_FILES "${CMAKE_SOURCE_DIR}/HotBeanEngine/scenes" CACHE PATH "Scene include files" FORCE)
 set(EXECUTABLE_NAME "${PROJECT_NAME}" CACHE STRING "Name of the executable")
 
 message(STATUS "${PROJECT_NAME}: GAME_RELEASE_BUILD is ${GAME_RELEASE_BUILD}")
@@ -116,16 +113,22 @@ endif()
 
 include_directories(${PROJECT_SOURCE_DIR}/HotBeanEngine/include)
 
+add_compile_definitions(
+    GAME_RELEASE_BUILD=$<BOOL:${GAME_RELEASE_BUILD}>
+)
+
 # Add subdirectories
 add_subdirectory(HotBeanEngine/src)
 
 # Generate the module SDK file used to compile game modules against this engine build at runtime.
 # ModuleBuilder points runtime-generated project CMakeLists at this file (see HBE_MODULE_SDK_FILE).
-configure_file(
-    "${CMAKE_SOURCE_DIR}/HotBeanEngine/src/application/cmake/hbe_module.cmake.in"
-    "${CMAKE_BINARY_DIR}/module_sdk/hbe_module.cmake"
-    @ONLY
-)
+if(NOT GAME_RELEASE_BUILD)
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/HotBeanEngine/src/application/cmake/hbe_module.cmake.in"
+        "${CMAKE_BINARY_DIR}/module_sdk/hbe_module.cmake"
+        @ONLY
+    )
+endif()
 
 # Compiler-specific settings
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -135,6 +138,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_link_options(HotBeanEngine PUBLIC -static-libstdc++ -static-libgcc)
 endif()
 
+# Unit tests for non-release builds
 if(NOT GAME_RELEASE_BUILD)
     message(STATUS "${PROJECT_NAME}: Building tests")
     FetchContent_Declare(

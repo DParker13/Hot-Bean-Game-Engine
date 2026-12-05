@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include <filesystem>
 #include <memory>
 
 #include <HotBeanEngine/application/managers/ecs_manager.hpp>
@@ -33,16 +34,15 @@ namespace HBE::Application::Managers {
         SceneManager() = default;
         ~SceneManager() = default;
 
-        void LoadScene(std::shared_ptr<Scene> scene);
+        bool LoadScene(std::shared_ptr<Scene> scene);
+        bool LoadScene(std::string name);
         void UnloadScene();
-
-        /// @brief Unload and release the current scene, if any.
-        void ClearCurrentScene();
 
         std::shared_ptr<Scene> GetCurrentScene() const;
 
         bool IsSceneRegistered(std::shared_ptr<Scene> scene);
-        bool IsSceneRegistered(std::string_view name);
+        bool IsSceneRegistered(std::string name);
+        bool IsSceneRegistered(std::filesystem::path path);
 
         /**
          * @brief Get a registered scene by name.
@@ -50,13 +50,14 @@ namespace HBE::Application::Managers {
          */
         std::shared_ptr<Scene> GetRegisteredScene(std::string_view name);
 
-        void RegisterScene(std::shared_ptr<Scene> scene);
+        void RegisterAllScenesInDirectory(std::filesystem::path directory);
+        bool RegisterScene(std::shared_ptr<Scene> scene);
         void UnregisterScene(std::shared_ptr<Scene> scene);
-        void UnregisterScene(std::string_view name);
-        void RemoveScene(std::string name);
-        void RemoveScene(std::shared_ptr<Scene> scene);
+        void UnregisterScene(std::string name);
         void SwitchScene(std::shared_ptr<Scene> scene);
         void SwitchScene(std::string name);
         void SerializeScene();
+        void DeserializeAndRegisterScene(std::filesystem::path path);
+        void DeserializeSceneEntities(std::shared_ptr<Scene> scene);
     };
 } // namespace HBE::Application::Managers

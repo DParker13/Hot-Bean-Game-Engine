@@ -4,6 +4,7 @@
 bin
 build
 build-release
+build-debug-release
 .hbe/
 Testing
 HotBeanEngine/docs/index.html.lnk

@@ -92,6 +92,6 @@ namespace HBE::Editor {
         g_app.SetLoggingLevel(m_log_level);
         g_config.SetLogToConsole(m_log_to_console);
         g_config.SetStartupProjectPath(m_startup_project);
-        g_app.SaveConfig();
+        SaveConfig();
     }
 } // namespace HBE::Editor

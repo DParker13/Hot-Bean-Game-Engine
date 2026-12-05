@@ -9,7 +9,9 @@
  *
  */
 
+#include <algorithm>
 #include <cctype>
+#include <set>
 #include <yaml-cpp/yaml.h>
 
 #include <HotBeanEngine/application/application.hpp>
@@ -24,6 +26,8 @@ namespace HBE::Editor::Managers {
             {"Project Files", "yaml;yml"},
             {"All Files", "*"},
         };
+
+        constexpr SDL_DialogFileFilter kSourceFileFilters[] = {{"Source Files", "cpp;cc;cxx;c;h;hpp;hh;hxx"}};
     } // namespace
 
     using namespace Core;
@@ -41,7 +45,7 @@ namespace HBE::Editor::Managers {
 
         // Update startup project path with newly created project
         g_config.SetStartupProjectPath((m_project.m_directory / m_project.m_file_name).string());
-        g_app.SaveConfig();
+        SaveConfig();
     }
 
     /**
@@ -55,10 +59,7 @@ namespace HBE::Editor::Managers {
         std::filesystem::create_directories(m_project.m_directory / "assets" / "sprites");
     }
 
-    /**
-     * @brief Open an existing project by prompting the user to select a project file, then loading the selected project
-     * data and state.
-     */
+    /// @brief Load the current project using its stored file path.
     void ProjectManager::LoadProject() {
         if (!m_project.m_name.empty() && !m_project.m_directory.empty()) {
             LoadProject(m_project.m_directory / m_project.m_file_name);
@@ -68,16 +69,15 @@ namespace HBE::Editor::Managers {
         }
     }
 
-    /**
-     * @brief Open an existing project by prompting the user to select a project file, then loading the selected project
-     * data and state.
-     */
+    /// @brief Load a project from the specified file path.
+    /// @param path The file path of the project to load.
     void ProjectManager::LoadProject(std::filesystem::path const &path) {
         LOG(LoggingType::DEBUG, "Loading project: " + path.string());
         try {
             std::shared_ptr<Core::ISerializer> serializer =
                 g_app.GetSerializationManager().GetSerializer("BasicSerializer");
             serializer->Deserialize(path, m_project);
+            m_project.m_file_name = path.filename();
 
             // Unload any previously loaded game module and load the new project's module (if declared)
             auto &module_manager = g_app.GetModuleManager();
@@ -99,46 +99,12 @@ namespace HBE::Editor::Managers {
                 }
             }
 
-            // Scenes (list of scene yaml paths)
-            // TODO: This should work with all serializers
-            if (m_project.m_scenes.size() > 0) {
-                // Register scenes in the application's scene manager
-                bool first_scene_loaded = false;
-                for (const auto &scene_path : m_project.m_scenes) {
-
-                    if (!std::filesystem::exists(scene_path) || !std::filesystem::is_regular_file(scene_path)) {
-                        LOG(LoggingType::WARNING,
-                            "Skipping invalid scene entry in project file: " + scene_path.string());
-                        continue;
-                    }
-
-                    std::shared_ptr<Scene> scene = std::make_shared<Core::Scene>();
-
-                    serializer->Deserialize(scene_path, *scene);
-
-                    // Prefer a scene instance registered by the game module (same name) over a generic scene
-                    auto &scene_manager = g_app.GetSceneManager();
-                    if (auto registered_scene = scene_manager.GetRegisteredScene(scene->m_name)) {
-                        scene = registered_scene;
-                        serializer->Deserialize(scene_path, *scene); // Updates name/path of module scene
-                    }
-                    else if (!scene->m_name.empty() && !scene_path.empty()) {
-                        scene_manager.RegisterScene(scene);
-                    }
-
-                    if (!scene->m_name.empty() && !scene_path.empty()) {
-                        // Load the first scene immediately after registration to set it as the active scene
-                        if (!first_scene_loaded) {
-                            scene_manager.LoadScene(scene);
-                            first_scene_loaded = true;
-                        }
-                    }
-                }
-            }
+            auto &scene_manager = g_app.GetSceneManager();
+            scene_manager.RegisterAllScenesInDirectory(m_project.m_directory / "scenes");
 
             // Update startup project path with newly loaded project
             g_config.SetStartupProjectPath(path);
-            g_app.SaveConfig();
+            SaveConfig();
 
             LOG(LoggingType::INFO,
                 "Successfully loaded project: " + m_project.m_name + "(" + m_project.m_directory.string() + ")");
@@ -148,20 +114,57 @@ namespace HBE::Editor::Managers {
         }
     }
 
+    /// @brief Open a project by showing a file dialog to select the project file.
     void ProjectManager::OpenProject() {
         ShowFileDialog(g_app.GetWindow(), kProjectFileFilters, static_cast<int>(std::size(kProjectFileFilters)),
                        [this](std::string_view path) { LoadProject(path); });
     }
 
-    /**
-     * @brief Save the current project data and state to the project file path.
-     * @return int 0 on success, -1 on failure.
-     */
+    /// @brief Save the current project data to the project file.
     void ProjectManager::SaveProject() {
         auto project_serializer = g_app.GetSerializationManager().GetSerializer("BasicSerializer");
         project_serializer->Serialize(m_project.m_directory / m_project.m_file_name, m_project);
     }
 
+    /// @brief Add a new source file to the current project.
+    /// @param start_directory Optional directory the file dialog opens in.
+    void ProjectManager::AddFile(const std::filesystem::path &start_directory) {
+        ShowFileDialog(
+            g_app.GetWindow(), kSourceFileFilters, static_cast<int>(std::size(kSourceFileFilters)),
+            [this](std::string_view path) {
+                           const std::filesystem::path file(path);
+                           const auto ext = file.extension();
+                           static const std::set<std::filesystem::path> kValidExtensions = {
+                               ".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".hh", ".hxx"};
+                           const bool valid_ext = kValidExtensions.contains(ext);
+
+                           if (!valid_ext || !std::filesystem::is_regular_file(file)) {
+                               LOG(LoggingType::WARNING, "Source file is invalid: " + std::string(path));
+                               return;
+                           }
+                           if (std::find(m_project.m_sources.begin(), m_project.m_sources.end(), file) !=
+                               m_project.m_sources.end()) {
+                               return;
+                           }
+
+                           m_project.m_sources.push_back(file);
+                           SaveProject();
+                       },
+            start_directory.string());
+    }
+
+    /// @brief Remove a source file from the current project.
+    void ProjectManager::RemoveFile(std::filesystem::path file) {
+        auto it = std::find(m_project.m_sources.begin(), m_project.m_sources.end(), file);
+        if (it != m_project.m_sources.end()) {
+            m_project.m_sources.erase(it);
+            SaveProject();
+        }
+    }
+
+    /// @brief Generate a valid project file name based on the given project name.
+    /// @param name The name of the project.
+    /// @return A string representing the project file name with a ".yaml" extension.
     std::string MakeProjectFileName(std::string_view name) {
         std::string fileName;
         fileName.reserve(name.size());

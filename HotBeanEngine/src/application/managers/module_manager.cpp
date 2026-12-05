@@ -170,7 +170,7 @@ namespace HBE::Application::Managers {
         for (const auto &scene_name : m_module_scene_names) {
             auto current_scene = scene_manager.GetCurrentScene();
             if (current_scene && current_scene->m_name == scene_name) {
-                scene_manager.ClearCurrentScene();
+                scene_manager.UnloadScene();
             }
 
             scene_manager.UnregisterScene(scene_name);
@@ -210,18 +210,6 @@ namespace HBE::Application::Managers {
         }
 
         return it->second();
-    }
-
-    /// @brief Register a scene provided by the module with the SceneManager.
-    /// @param scene Shared pointer to the scene to register. Must not be null.
-    void ModuleManager::RegisterScene(std::shared_ptr<Core::Scene> scene) {
-        if (!scene) {
-            LOG(LoggingType::ERROR, "Cannot register null scene from game module.");
-            return;
-        }
-
-        g_app.GetSceneManager().RegisterScene(scene);
-        m_module_scene_names.push_back(scene->m_name);
     }
 
     /// @brief Add a callback to be invoked before the module is unloaded.

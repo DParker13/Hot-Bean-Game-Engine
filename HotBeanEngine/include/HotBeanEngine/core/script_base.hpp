@@ -10,8 +10,6 @@
 
 #pragma once
 
-#include <SDL3/SDL.h>
-
 #include <HotBeanEngine/core/entity.hpp>
 
 namespace HBE::Core {

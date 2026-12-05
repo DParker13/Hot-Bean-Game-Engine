@@ -1,7 +1,5 @@
 Currently Working On:
-- Exporting game for release build
-- Add unit tests for binary files exports and imports
-- Add unit tests for yaml file exports and imports
+- Adding a project file manager to editor
 
 High Priority
 - Defer structural ECS changes (create/destroy entity, add/remove component) to a command queue flushed between systems
@@ -11,16 +9,6 @@ High Priority
     + Flush after each system's hook (not end of frame) so spawns are visible to downstream systems in the same frame
 - Clean up dependencies between libraries to improve build time and remove circular dependencies
 - Fix audio to work with start/stop of the application
-- Create OnInit() in IGameLoop.
-    + OnStart will only be called when the application is started/playing
-    + OnInit will be called when a system is registered so it can be called multiple times in editor mode
-    + Use OnInit() for components instead of constructors
-        ~ When a component is registered all the component constructors are called once. The OnInit() method should be used so they can be called multiple times
-- Add save button to editor
-    + Save scene to yaml file
-    + Somehow save scene hpp and cpp files?
-        ~ Create project manager that keeps track of all hpp and cpp files registered to a scene.
-        ~ Call CMake with custom arguments that allow for a final build of the game.
 - Add create scene button to editor
 - Finish default systems!!
     + Rendering system
@@ -57,6 +45,8 @@ High Priority
 - Add easy way to multithread each System function
 
 Medium Priority
+- Add unit tests for binary files exports and imports
+- Add unit tests for yaml file exports and imports
 - Create basic ui library
 - Add animation system
 - Add ability to register systems to its own thread

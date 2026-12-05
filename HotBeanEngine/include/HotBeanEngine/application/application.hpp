@@ -16,7 +16,6 @@
 #include <HotBeanEngine/application/managers/all_managers.hpp>
 #include <HotBeanEngine/editor/editor_gui_base.hpp>
 #include <HotBeanEngine/factories/component_factory_base.hpp>
-#include <HotBeanEngine/factories/iscene_factory.hpp>
 #include <HotBeanEngine/factories/isystem_factory.hpp>
 
 namespace HBE::Application {
@@ -275,11 +274,6 @@ namespace HBE::Application {
          */
         int LoadConfig();
 
-        /**
-         * @brief Save the current g_config to config.yaml.
-         */
-        void SaveConfig();
-
         /// @brief Entry point for the main loop of the application.
         void Start();
 
@@ -295,11 +289,6 @@ namespace HBE::Application {
          * Override this to initialize game-specific logic.
          */
         virtual void OnStart();
-
-        /**
-         * @bried Called once when the game is played
-         */
-        virtual void OnInit();
 
         /**
          * @brief Called before handling events each frame.

@@ -20,10 +20,10 @@ namespace HBE::Components {
     void Transform2D::Serialize(Core::ISerializationWriter &out) const {
         out.BeginSection("Transform2D");
         if (m_layer != 0) {
-            out.Write("layer", (int)m_layer);
+            out.Write("layer", m_layer);
         }
         if (m_parent != -1) {
-            out.Write("parent", (int)m_parent);
+            out.Write("parent", m_parent);
         }
         if (m_local_position != glm::vec2{0.0f, 0.0f}) {
             out.Write("local_position", m_local_position);

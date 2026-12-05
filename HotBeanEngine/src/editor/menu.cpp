@@ -30,6 +30,12 @@ namespace HBE::Editor {
                 }
                 ImGui::EndMenu();
             }
+            if (ImGui::BeginMenu("Project")) {
+                if (ImGui::MenuItem("Build", nullptr, false, !m_build_manager->IsBuildInProgress())) {
+                    m_build_manager->BuildProject();
+                }
+                ImGui::EndMenu();
+            }
             if (ImGui::BeginMenu("Scene")) {
                 if (ImGui::MenuItem("New Scene")) {
                     // g_app.NewScene();
@@ -47,12 +53,6 @@ namespace HBE::Editor {
                     if (window->m_menu_item_visible) {
                         ImGui::Checkbox(window->m_name.c_str(), &window->m_open);
                     }
-                }
-                ImGui::EndMenu();
-            }
-            if (ImGui::BeginMenu("Build")) {
-                if (ImGui::MenuItem("Build Project")) {
-                    m_build_manager->BuildProject();
                 }
                 ImGui::EndMenu();
             }

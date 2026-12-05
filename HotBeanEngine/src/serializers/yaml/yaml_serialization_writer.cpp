@@ -64,18 +64,18 @@ namespace HBE::Serializers {
 
     void YamlWriter::Write(const std::string &key, const std::vector<std::string> &value) {
         m_out << YAML::Key << key << YAML::Value;
-        m_out << YAML::BeginSeq << YAML::DoubleQuoted;
+        m_out << YAML::BeginSeq;
         for (const auto &item : value) {
-            m_out << item;
+            m_out << YAML::DoubleQuoted << item;
         }
         m_out << YAML::EndSeq;
     }
 
     void YamlWriter::Write(const std::string &key, const std::vector<std::filesystem::path> &value) {
         m_out << YAML::Key << key << YAML::Value;
-        m_out << YAML::BeginSeq << YAML::DoubleQuoted;
+        m_out << YAML::BeginSeq;
         for (const auto &item : value) {
-            m_out << item.string();
+            m_out << YAML::DoubleQuoted << item.string();
         }
         m_out << YAML::EndSeq;
     }

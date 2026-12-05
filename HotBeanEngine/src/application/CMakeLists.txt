@@ -6,10 +6,6 @@ add_library(HotBeanEngine_Application STATIC
 # TODO: Remove this eventually
 set_target_properties(HotBeanEngine_Application PROPERTIES LINK_INTERFACE_MULTIPLICITY 3)
 
-target_compile_definitions(HotBeanEngine_Application PRIVATE
-    GAME_RELEASE_BUILD=$<BOOL:${GAME_RELEASE_BUILD}>
-)
-
 add_subdirectory(managers)
 
 target_link_libraries(HotBeanEngine_Application PUBLIC

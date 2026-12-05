@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <vector>
 
 namespace HBE::Core {
     class Project : public ISerializable {
@@ -24,28 +25,35 @@ namespace HBE::Core {
         float m_version = VERSION;
         std::string m_file_name = "new_project.yaml";
         std::filesystem::path m_directory = std::filesystem::current_path();
-        std::filesystem::path m_module; /// Optional game module (shared library), relative to m_directory or absolute
+        std::filesystem::path m_module; /// Game module (shared library), relative to m_directory or absolute
         std::vector<std::filesystem::path>
             m_sources; /// Module source files (hpp/cpp), relative to m_directory or absolute
-        std::vector<std::filesystem::path> m_scenes;
 
         void Serialize(ISerializationWriter &out) const override {
             out.BeginSection("Project");
             out.Write("name", m_name);
             out.Write("version", m_version);
             out.Write("directory", m_directory);
-
-            if (!m_module.empty()) {
-                out.Write("module", m_module);
-            }
             out.EndSection();
 
-            if (!m_scenes.empty()) {
-                out.Write("Scenes", m_scenes);
-            }
-
             if (!m_sources.empty()) {
-                out.Write("Sources", m_sources);
+                auto project_directory = m_directory.lexically_normal();
+                if (project_directory.is_relative()) {
+                    project_directory = std::filesystem::absolute(project_directory).lexically_normal();
+                }
+
+                std::vector<std::filesystem::path> relative_sources;
+                relative_sources.reserve(m_sources.size());
+                for (const auto &source : m_sources) {
+                    if (source.is_relative()) {
+                        relative_sources.push_back(source.lexically_normal());
+                        continue;
+                    }
+
+                    const auto relative_source = source.lexically_normal().lexically_relative(project_directory);
+                    relative_sources.push_back(relative_source.empty() ? source : relative_source);
+                }
+                out.Write("Sources", relative_sources);
             }
         }
 
@@ -54,17 +62,7 @@ namespace HBE::Core {
             in.Read("name", m_name);
             in.Read("version", m_version);
             in.Read("directory", m_directory);
-
-            m_module.clear();
-            if (in.Has("module")) {
-                in.Read("module", m_module);
-            }
             in.EndSection();
-
-            m_scenes.clear();
-            if (in.Has("Scenes")) {
-                in.Read("Scenes", m_scenes);
-            }
 
             m_sources.clear();
             if (in.Has("Sources")) {

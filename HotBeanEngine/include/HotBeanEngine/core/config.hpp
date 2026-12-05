@@ -32,13 +32,24 @@ namespace HBE::Core {
 
     class Config : public ISerializable {
     private:
-        std::filesystem::path m_log_directory = "./logs";
-        LoggingType m_logging_level = LoggingType::DEBUG;
-        bool m_log_to_console = true;
-        std::filesystem::path m_startup_project_path = "";
+        std::filesystem::path m_log_directory;
+        LoggingType m_logging_level;
+        bool m_log_to_console;
+        std::filesystem::path m_startup_project_path;
 
     public:
-        Config() = default;
+        Config() {
+            m_log_directory = "./logs";
+            m_startup_project_path = "";
+
+#if GAME_RELEASE_BUILD
+            m_logging_level = LoggingType::ERROR;
+            m_log_to_console = false;
+#else
+            m_logging_level = LoggingType::DEBUG;
+            m_log_to_console = true;
+#endif
+        }
 
         std::filesystem::path GetLogDirectory() const { return m_log_directory; }
         LoggingType GetLoggingLevel() const { return m_logging_level; }

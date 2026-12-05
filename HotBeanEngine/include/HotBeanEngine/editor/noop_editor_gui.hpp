@@ -13,11 +13,10 @@ namespace HBE::Editor {
         ~NoopEditorGUI() = default;
 
         void InitEditorGUI() {}
-        void OnApplicationReady() {}
+        void OnApplicationReady() {};
         void OnLog(Core::LoggingType /*level*/, std::string_view /*message*/) {}
 
         void OnStart() {}
-        void OnInit() {}
         void OnPreEvent() {}
         void OnEvent(SDL_Event & /*event*/) {}
         void OnWindowResize(SDL_Event & /*event*/) {}

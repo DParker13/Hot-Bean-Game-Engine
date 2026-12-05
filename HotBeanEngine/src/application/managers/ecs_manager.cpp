@@ -25,30 +25,18 @@ namespace HBE::Application::Managers {
         m_system_manager = std::make_unique<SystemManager>(m_component_manager, logging_manager);
     }
 
-    /**
-     * Creates a new entity and returns its unique identifier.
-     *
-     * @return The unique identifier of the newly created entity.
-     *
-     * @throws assertion failure if the maximum number of entities has been reached.
-     */
+    /// @brief Creates a new entity.
+    /// @return The unique identifier of the newly created entity.
     EntityID ECSManager::CreateEntity() { return m_entity_manager->CreateEntity(); }
 
-    /**
-     * Destroys an entity and releases its resources.
-     *
-     * @param entity The ID of the entity to destroy.
-     *
-     * @throws assertion failure if the entity ID is out of range or invalid.
-     */
+    /// @brief Destroys an entity and removes all its components.
+    /// @param entity The ID of the entity to destroy.
     void ECSManager::DestroyEntity(EntityID entity) {
         m_entity_manager->DestroyEntity(entity);
         RemoveAllComponents(entity);
     }
 
-    /**
-     * @brief Destroys all entities and clears component/system mappings.
-     */
+    /// @brief Destroys all entities and removes all their components.
     void ECSManager::DestroyAllEntities() {
         for (EntityID entity : GetAllEntities()) {
             RemoveAllComponents(entity);
@@ -56,23 +44,12 @@ namespace HBE::Application::Managers {
         m_entity_manager->DestroyAllEntities();
     }
 
-    /**
-     * @brief Retrieves all entity IDs in the manager.
-     *
-     * @return A vector of all active entity IDs.
-     */
+    /// @brief Retrieves all entity IDs in the manager.
+    /// @return A vector of all active entity IDs.
     std::vector<EntityID> ECSManager::GetAllEntities() { return m_entity_manager->GetAllEntities(); }
 
-    /**
-     * @brief Removes all components associated with a given entity.
-     *
-     * @param entity The ID of the entity from which all components are to be removed.
-     *
-     * This function retrieves the signature of the entity, which represents the
-     * components attached to the entity. It iterates over each component type
-     * indicated by the signature and removes the corresponding components from
-     * the component manager.
-     */
+    /// @brief Removes all components associated with a given entity.
+    /// @param entity The ID of the entity from which all components are to be removed.
     void ECSManager::RemoveAllComponents(EntityID entity) {
         Signature signature = m_entity_manager->GetSignature(entity);
 
@@ -86,6 +63,9 @@ namespace HBE::Application::Managers {
         }
     }
 
+    /// @brief Retrieves all components associated with a given entity.
+    /// @param entity The ID of the entity whose components are to be retrieved.
+    /// @return A vector of pointers to all components of the entity.
     std::vector<IComponent *> ECSManager::GetAllComponents(EntityID entity) {
         Signature signature = m_entity_manager->GetSignature(entity);
         std::vector<IComponent *> components = std::vector<IComponent *>();
@@ -99,20 +79,14 @@ namespace HBE::Application::Managers {
         return components;
     }
 
-    /**
-     * @brief Gets the total number of active entities.
-     *
-     * @return The count of active entities.
-     */
+    /// @brief Gets the total number of active entities.
+    /// @return The count of active entities.
     EntityID ECSManager::EntityCount() const { return m_entity_manager->EntityCount(); }
 
-    /**
-     * @brief Unregisters a component type by name.
-     *
-     * @warning This will remove the component from all entities and update system signatures. This may lead to errors
-     * or unintended behavior if systems expect the component to exist.
-     * @param component_name The name of the component type to unregister.
-     */
+    /// @brief Unregisters a component type by name.
+    /// @warning This will remove the component from all entities and update system signatures. This may lead to errors
+    /// or unintended behavior if systems expect the component to exist.
+    /// @param component_name The name of the component type to unregister.
     void ECSManager::UnregisterComponentID(std::string component_name) {
         ComponentID component_id = GetComponentID(component_name);
 
@@ -134,54 +108,39 @@ namespace HBE::Application::Managers {
         m_component_manager->UnregisterComponentID(component_name);
     }
 
-    /**
-     * @brief Checks if an entity has a specific component by name.
-     *
-     * @param entity The entity ID.
-     * @param component_name The name of the component to check.
-     * @return True if the entity has the component, false otherwise.
-     */
+    /// @brief Checks if an entity has a specific component by name.
+    /// @param entity The entity ID.
+    /// @param component_name The name of the component to check.
+    /// @return True if the entity has the component, false otherwise.
     bool ECSManager::HasComponent(EntityID entity, std::string component_name) const {
         return m_entity_manager->HasComponent(entity, GetComponentID(component_name));
     }
 
-    /**
-     * @brief Checks if an entity has a specific component by ID.
-     *
-     * @param entity The entity ID.
-     * @param component_id The component ID to check.
-     * @return True if the entity has the component, false otherwise.
-     */
+    /// @brief Checks if an entity has a specific component by ID.
+    /// @param entity The entity ID.
+    /// @param component_id The component ID to check.
+    /// @return True if the entity has the component, false otherwise.
     bool ECSManager::HasComponent(EntityID entity, ComponentID component_id) const {
         return m_entity_manager->HasComponent(entity, component_id);
     }
 
-    /**
-     * @brief Retrieves the component name associated with a component ID.
-     *
-     * @param component_id The component ID to look up.
-     * @return The name associated with the given component ID, or an empty string if not registered.
-     */
+    /// @brief Retrieves the component name associated with a component ID.
+    /// @param component_id The component ID to look up.
+    /// @return The name associated with the given component ID, or an empty string if not registered.
     std::string ECSManager::GetComponentName(ComponentID component_id) const {
         return m_component_manager->GetComponentName(component_id);
     }
 
-    /**
-     * @brief Get the registered Component Type using the Component Name
-     *
-     * @param component_name Component Name to search
-     * @return ComponentID
-     */
+    /// @brief Get the registered Component Type using the Component Name
+    /// @param component_name Component Name to search
+    /// @return ComponentID
     ComponentID ECSManager::GetComponentID(std::string component_name) const {
         return m_component_manager->GetComponentID(component_name);
     }
 
-    /**
-     * @brief Checks if a component is registered
-     *
-     * @param component_name The name of the component
-     * @return true if the component is registered, false otherwise
-     */
+    /// @brief Checks if a component is registered
+    /// @param component_name The name of the component
+    /// @return true if the component is registered, false otherwise
     bool ECSManager::IsComponentRegistered(std::string component_name) const {
         if (!m_component_manager) {
             LOG_CORE(LoggingType::ERROR,
@@ -191,24 +150,20 @@ namespace HBE::Application::Managers {
         return m_component_manager->IsComponentRegistered(component_name);
     }
 
-    /**
-     * @brief Checks if a component is registered
-     *
-     * @param component_id The type of the component
-     * @return true if the component is registered, false otherwise
-     */
+    /// @brief Checks if a component is registered
+    /// @param component_id The type of the component
+    /// @return true if the component is registered, false otherwise
     bool ECSManager::IsComponentRegistered(ComponentID component_id) const {
         return m_component_manager->IsComponentRegistered(component_id);
     }
 
+    /// @brief Unregisters a system from the ECS manager.
+    /// @param system Pointer to the system to be unregistered.
     void ECSManager::UnregisterSystem(SystemBase *system) { m_system_manager->UnregisterSystem(system); }
 
-    /**
-     * @brief Gets the component signature for an entity.
-     *
-     * @param entity The entity ID.
-     * @return A reference to the entity's component signature.
-     */
+    /// @brief Gets the component signature for an entity.
+    /// @param entity The entity ID.
+    /// @return A reference to the entity's component signature.
     const Signature &ECSManager::GetSignature(EntityID entity) const { return m_entity_manager->GetSignature(entity); }
 
     void ECSManager::RegisterComponentListener(ComponentListenerBase *listener) {
@@ -217,22 +172,18 @@ namespace HBE::Application::Managers {
         }
     }
 
-    /**
-     * @brief Loop through all systems
-     *
-     * @param state Game loop state
-     */
+    /// @brief Loop through all systems
+    /// @param state Game loop state
     void ECSManager::IterateSystems(GameLoopState state) { m_system_manager->IterateSystems(state); }
 
-    /**
-     * @brief Loop through all systems
-     *
-     * @param event SDL event
-     * @param state Game loop state
-     */
+    /// @brief Loop through all systems
+    /// @param event SDL event
+    /// @param state Game loop state
     void ECSManager::IterateSystems(SDL_Event &event, GameLoopState state) {
         m_system_manager->IterateSystems(event, state);
     }
 
+    /// @brief Retrieves all systems registered with the ECS manager.
+    /// @return A vector of pointers to all registered systems.
     std::vector<SystemBase *> ECSManager::GetAllSystems() { return m_system_manager->GetAllSystems(); }
 } // namespace HBE::Application::Managers

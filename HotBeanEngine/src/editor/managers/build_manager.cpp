@@ -7,6 +7,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <string>
 
 #ifdef _WIN32
@@ -29,7 +30,10 @@ namespace HBE::Editor::Managers {
         LOG(Core::LoggingType::INFO, "Starting build process for project: " + m_project_manager->m_project.m_name);
 
         // Bake scene data first so the release build has the serialized assets it needs.
-        GenerateSceneBinaries();
+        if (!GenerateSceneBinaries()) {
+            m_build_in_progress = false;
+            return;
+        }
 
         const std::filesystem::path root_dir = GetRootDir();
         const std::string executable_name =
@@ -82,29 +86,11 @@ namespace HBE::Editor::Managers {
         });
     }
 
-    void BuildManager::GenerateReleaseMetadataFile() {
-        std::filesystem::path metadata_file_path = GetBuildDir() / "game.dat";
-        std::ofstream metadata_file(metadata_file_path);
-
-        if (!metadata_file.is_open()) {
-            LOG(Core::LoggingType::ERROR, "Failed to create release metadata file: " + metadata_file_path.string());
-            return;
-        }
-
-        metadata_file << "Project Name: " << m_project_manager->m_project.m_name << "\n";
-        metadata_file << "Build Date: " << std::chrono::system_clock::to_time_t(std::chrono::system_clock::now())
-                      << "\n";
-        metadata_file << "Executable Name: "
-                      << (m_project_manager->m_project.m_name.empty() ? "HotBeanEngine"
-                                                                      : m_project_manager->m_project.m_name)
-                      << "\n";
-
-        metadata_file.close();
-
-        LOG(Core::LoggingType::INFO, "Release metadata file generated at: " + metadata_file_path.string());
-    }
-
-    void BuildManager::GenerateSceneBinaries() {
+    /// @brief Generates binary files of scene data. Scene order does matter! The topmost scene will be the first scene
+    /// the engine loads.
+    /// @return True if the binaries are successfully generated
+    /// @todo Don't require scenes to be fully loaded in the engine to be exported.
+    bool BuildManager::GenerateSceneBinaries() {
         LOG(Core::LoggingType::INFO, "Generating binary scenes...");
 
         auto &scene_manager = g_app.GetSceneManager();
@@ -114,8 +100,14 @@ namespace HBE::Editor::Managers {
         // Save which scene was loaded so we can restore it afterwards.
         auto previous_scene = scene_manager.GetCurrentScene();
 
-        // Ensure the binary output directory exists.
-        std::filesystem::path scene_path = GetBuildDir() / "assets" / "scenes";
+        std::filesystem::path scene_path;
+        try {
+            scene_path = GetBuildDir() / "assets" / "scenes";
+            std::filesystem::create_directories(scene_path);
+        } catch (const std::filesystem::filesystem_error &error) {
+            LOG(Core::LoggingType::ERROR, "Failed to create binary scene directory: " + std::string(error.what()));
+            return false;
+        }
 
         int i = 0;
         for (auto &[name, scene] : scene_manager.m_scenes) {
@@ -144,7 +136,12 @@ namespace HBE::Editor::Managers {
         }
 
         LOG(Core::LoggingType::INFO, "Binary scene generation complete.");
+        return true;
     }
+
+    /// @brief Check if a build is currently in progress.
+    /// @return True if a build is in progress, false otherwise.
+    bool BuildManager::IsBuildInProgress() const { return m_build_in_progress.load(); }
 
     std::filesystem::path BuildManager::GetRootDir() const {
         return std::filesystem::current_path().parent_path().parent_path().parent_path();

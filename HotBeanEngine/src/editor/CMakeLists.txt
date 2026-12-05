@@ -53,6 +53,8 @@ add_library(HotBeanEngine_Editor STATIC
     windows/property_window.hpp
     windows/scene_window.cpp
     windows/scene_window.hpp
+    windows/source_tree_window.cpp
+    windows/source_tree_window.hpp
 )
 
 target_link_libraries(HotBeanEngine_Editor PUBLIC
