@@ -30,48 +30,56 @@ FetchContent_Declare(
     GLM
     GIT_REPOSITORY https://github.com/g-truc/glm.git
     GIT_TAG 1.0.1
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     SDL3
     GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
     GIT_TAG release-3.4.x
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     SDL3_TTF
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
     GIT_TAG release-3.2.x # Waiting for official 3.4.x release
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     SDL3_MIXER
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git
-    GIT_TAG main # No official 3.x release yet
+    GIT_TAG release-3.2.x
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     SDL3_IMAGE
     GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git
     GIT_TAG release-3.4.x
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     YAML_CPP
     GIT_REPOSITORY https://github.com/jbeder/yaml-cpp.git
     GIT_TAG master # A stable release should be used when one is released
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     BOX2D
     GIT_REPOSITORY https://github.com/erincatto/box2d.git
     GIT_TAG v3.1.1
+    GIT_SHALLOW TRUE
 )
 
 FetchContent_Declare(
     IMGUI
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
     GIT_TAG docking
+    GIT_SHALLOW TRUE
 )
 
 # Game release build setting (removes editor and modifies the build to be suitable for a release version of the game)
@@ -95,7 +103,16 @@ set(SDL3IMAGE_VENDORED ON CACHE BOOL "Use vendored third-party libraries" FORCE)
 set(SDLIMAGE_AVIF OFF CACHE BOOL "Support loading AVIF images" FORCE)
 
 # Fetch dependencies
-FetchContent_MakeAvailable(GLM SDL3 SDL3_TTF SDL3_IMAGE SDL3_MIXER YAML_CPP BOX2D IMGUI)
+FetchContent_MakeAvailable(GLM SDL3 SDL3_TTF SDL3_IMAGE)
+
+# SDL_ttf's vendored libraries may cache a failed libm lookup. FluidSynth
+# consumes MATH_LIBRARY without checking for NOTFOUND (notably on MSVC).
+if(MATH_LIBRARY MATCHES "-NOTFOUND$")
+    unset(MATH_LIBRARY CACHE)
+    unset(MATH_LIBRARY)
+endif()
+
+FetchContent_MakeAvailable(SDL3_MIXER YAML_CPP BOX2D IMGUI)
 
 # Apply strict compile mode only to local targets (set after third-party dependencies).
 if(HBE_WARNINGS_AS_ERRORS)
@@ -145,6 +162,7 @@ if(NOT GAME_RELEASE_BUILD)
         catch2
         GIT_REPOSITORY https://github.com/catchorg/Catch2.git
         GIT_TAG v3.8.1
+        GIT_SHALLOW TRUE
     )
     FetchContent_MakeAvailable(catch2)
     
