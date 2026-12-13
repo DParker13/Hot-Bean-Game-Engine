@@ -22,6 +22,12 @@ message(STATUS "Setting build type to '${CMAKE_BUILD_TYPE}'")
 # Build settings
 set(BUILD_SHARED_LIBS OFF)
 
+# Use the same MSVC runtime for the engine and its dependencies, including yaml-cpp.
+# Prevents Windows build errors
+if(NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+endif()
+
 # FetchContent settings
 include(FetchContent)
 set(FETCHCONTENT_QUIET TRUE)
