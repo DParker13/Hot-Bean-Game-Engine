@@ -1,7 +1,7 @@
 /**
- * @file button_events.hpp
+ * @file interactive_events.hpp
  * @author Daniel Parker
- * @brief Event structures for button interactions.
+ * @brief Event structures for user interactions.
  * @version 0.1
  * @date 2026-02-27
  *
@@ -15,26 +15,17 @@
 namespace AE::Application::Events {
     using Core::EntityID;
 
-    /**
-     * @struct ButtonHoverEnterEvent
-     * @brief Emitted when mouse enters a button's bounds.
-     */
+    /// @brief Emitted when the mouse enters an interactive element's bounds.
     struct OnEnterEvent {
         EntityID entity_id;
     };
 
-    /**
-     * @struct ButtonHoverExitEvent
-     * @brief Emitted when mouse exits a button's bounds.
-     */
+    /// @brief Emitted when the mouse exits an interactive element's bounds.
     struct OnExitEvent {
         EntityID entity_id;
     };
 
-    /**
-     * @struct OnClickEvent
-     * @brief Emitted when a button is clicked.
-     */
+    /// @brief Emitted when an interactive element is clicked.
     struct OnClickEvent {
         EntityID entity_id;
     };

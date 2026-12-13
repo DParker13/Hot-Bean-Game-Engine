@@ -11,8 +11,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
-#include <AnalemmaEngine/editor/property_nodes/bool.hpp>
 
 namespace AE::Components {
     /**
@@ -21,7 +19,7 @@ namespace AE::Components {
      * Maps input actions to entity behavior.
      * Supports keyboard, mouse, and gamepad input.
      */
-    struct Controller : public Core::IComponent, public Editor::IPropertyRenderable {
+    struct Controller : public Core::IComponent {
         bool controllable = true;
 
         DEFINE_NAME("Controller");
@@ -29,6 +27,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

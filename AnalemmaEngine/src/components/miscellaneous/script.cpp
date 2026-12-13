@@ -10,11 +10,7 @@
 
 #include <AnalemmaEngine/components/miscellaneous/script.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/string.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     void Script::Serialize(Core::ISerializationWriter &out) const {
         out.BeginSection("Script");
         out.Write("script", m_script_name);
@@ -27,5 +23,4 @@ namespace AE::Components {
         in.EndSection();
     }
 
-    void Script::RenderProperties(int &id) { String::RenderProperty(id, "ScriptBase", m_script_name, true); }
 } // namespace AE::Components

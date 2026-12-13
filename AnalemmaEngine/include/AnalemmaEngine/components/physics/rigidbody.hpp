@@ -13,7 +13,6 @@
 #include <box2d/box2d.h>
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
 
@@ -23,7 +22,7 @@ namespace AE::Components {
      * Integrates with Box2D physics engine.
      * Handles mass, velocity, and collision response.
      */
-    class RigidBody : public Core::IComponent, public Editor::IPropertyRenderable {
+    class RigidBody : public Core::IComponent {
     public:
         float m_mass = 1.0f;
         b2BodyType m_type = b2BodyType::b2_kinematicBody;
@@ -34,6 +33,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

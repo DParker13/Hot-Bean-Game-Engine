@@ -10,11 +10,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
-
-#include <AnalemmaEngine/editor/property_nodes/bool.hpp>
-#include <AnalemmaEngine/editor/property_nodes/enum.hpp>
-#include <AnalemmaEngine/editor/property_nodes/vec2.hpp>
 
 namespace AE::Components {
 
@@ -24,7 +19,7 @@ namespace AE::Components {
      * Defines collision boundaries for physics bodies.
      * Integrates with Box2D shape system.
      */
-    struct Collider2D : public Core::IComponent, public Editor::IPropertyRenderable {
+    struct Collider2D : public Core::IComponent {
         enum class ColliderShape { Box, Circle };
 
         ColliderShape m_shape = ColliderShape::Box;
@@ -37,6 +32,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

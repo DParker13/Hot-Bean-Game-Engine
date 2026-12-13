@@ -10,11 +10,7 @@
 
 #include <AnalemmaEngine/components/miscellaneous/name.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/string.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     void Name::Serialize(Core::ISerializationWriter &out) const {
         out.BeginSection("Name");
         out.Write("name", m_name);
@@ -27,5 +23,4 @@ namespace AE::Components {
         in.EndSection();
     }
 
-    void Name::RenderProperties(int &id) { String::RenderProperty(id, "Name", m_name, true); }
 } // namespace AE::Components

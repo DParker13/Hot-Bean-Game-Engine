@@ -11,7 +11,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
 
@@ -21,7 +20,7 @@ namespace AE::Components {
      * Stores texture data and rendering properties.
      * Supports sprite rendering with source rectangles.
      */
-    struct Texture : public Core::IComponent, public Core::DirtyFlagBase, public Editor::IPropertyRenderable {
+    struct Texture : public Core::IComponent, public Core::DirtyFlagBase {
         SDL_Texture *m_texture =
             nullptr; /// A pointer to the SDL texture object. Can be null if the texture has not been loaded.
         glm::vec2 m_size = {0, 0}; /// Size of the texture in pixels.
@@ -32,6 +31,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

@@ -11,10 +11,9 @@
 #pragma once
 
 #include <AnalemmaEngine/core/component.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
-    struct Interactive : public Core::IComponent, public Editor::IPropertyRenderable {
+    struct Interactive : public Core::IComponent {
         bool m_mouse_hover = false; /// Whether mouse is currently over the button
 
         DEFINE_NAME("Interactive");
@@ -23,6 +22,5 @@ namespace AE::Components {
 
         void Deserialize(Core::ISerializationReader &in) override;
         void Serialize(Core::ISerializationWriter &out) const override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

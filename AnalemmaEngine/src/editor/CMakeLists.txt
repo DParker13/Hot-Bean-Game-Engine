@@ -23,6 +23,7 @@ target_link_libraries(imgui PUBLIC
 )
 
 add_library(AnalemmaEngine_Editor STATIC
+    component_property_renderers.cpp
     control_bar.cpp
     control_bar.hpp
     editor_gui.cpp

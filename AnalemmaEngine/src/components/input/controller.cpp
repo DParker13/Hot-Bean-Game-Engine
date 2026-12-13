@@ -25,7 +25,4 @@ namespace AE::Components {
         in.EndSection();
     }
 
-    void Controller::RenderProperties(int &id) {
-        Editor::PropertyNodes::Bool::RenderProperty(id, "Controllable", controllable);
-    }
 } // namespace AE::Components

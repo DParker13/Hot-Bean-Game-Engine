@@ -10,13 +10,7 @@
 
 #include <AnalemmaEngine/components/miscellaneous/camera.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/bool.hpp>
-#include <AnalemmaEngine/editor/property_nodes/float.hpp>
-#include <AnalemmaEngine/editor/property_nodes/vec2.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     void Camera::Serialize(Core::ISerializationWriter &out) const {
         out.BeginSection("Camera");
         if (!m_active) {
@@ -53,13 +47,4 @@ namespace AE::Components {
         in.EndSection();
     }
 
-    void Camera::RenderProperties(int &id) {
-        Bool::RenderProperty(id, "Active", m_active);
-        Float::RenderProperty(id, "Zoom", m_zoom, 0.0f);
-
-        ImGui::Separator();
-        ImGui::Text("Viewport");
-        Vec2::RenderProperty(id, "Position", m_viewport_position, {0.0f, 0.0f}, {1.0f, 1.0f});
-        Vec2::RenderProperty(id, "Size", m_viewport_size, {0.0f, 0.0f}, {1.0f, 1.0f});
-    }
 } // namespace AE::Components

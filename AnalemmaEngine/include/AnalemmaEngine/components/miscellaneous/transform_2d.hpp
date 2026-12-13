@@ -11,7 +11,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
 
@@ -21,7 +20,7 @@ namespace AE::Components {
      * Tracks local and world-space transformations.
      * Supports hierarchical parent-child relationships.
      */
-    struct Transform2D : public Core::IComponent, public Core::DirtyFlagBase, public Editor::IPropertyRenderable {
+    struct Transform2D : public Core::IComponent, public Core::DirtyFlagBase {
         Uint8 m_layer = 0;
         Sint64 m_parent = -1;
 
@@ -42,6 +41,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

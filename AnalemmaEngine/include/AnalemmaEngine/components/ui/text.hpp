@@ -14,11 +14,10 @@
 
 #include <AnalemmaEngine/core/component.hpp>
 #include <AnalemmaEngine/core/dirty_flag_base.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
 
-    struct Text : public Core::IComponent, public Core::DirtyFlagBase, public Editor::IPropertyRenderable {
+    struct Text : public Core::IComponent, public Core::DirtyFlagBase {
         TTF_Font *m_font = nullptr; /// Pointer to the TTF font object. Can be null if the font has not been loaded.
         SDL_Color m_foreground_color = {255, 255, 255, 255}; /// The color of the text.
         SDL_Color m_background_color = {0, 0, 0, 255};       /// The background color of the text.
@@ -33,6 +32,5 @@ namespace AE::Components {
 
         void Deserialize(Core::ISerializationReader &in) override;
         void Serialize(Core::ISerializationWriter &out) const override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

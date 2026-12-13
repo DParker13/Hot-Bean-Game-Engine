@@ -13,11 +13,10 @@
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include <AnalemmaEngine/core/component.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
 
-    struct Checkbox : Core::IComponent, public Editor::IPropertyRenderable {
+    struct Checkbox : Core::IComponent {
         TTF_Font *m_font = nullptr; /// Pointer to the TTF font object. Can be null if the font has not been loaded.
         SDL_Color m_foreground_color = {255, 255, 255, 255}; /// The color of the text.
         SDL_Color m_background_color = {0, 0, 0, 255};       /// The background color of the text.
@@ -52,6 +51,5 @@ namespace AE::Components {
          */
         const char *GetChar() const;
 
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

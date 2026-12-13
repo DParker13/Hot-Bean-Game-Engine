@@ -10,13 +10,7 @@
 
 #include <AnalemmaEngine/components/ui/ui_rect.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/enum.hpp>
-#include <AnalemmaEngine/editor/property_nodes/float.hpp>
-#include <AnalemmaEngine/editor/property_nodes/vec2.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     /**
      * @brief Calculate the actual screen position considering anchor and pivot.
      *
@@ -69,41 +63,6 @@ namespace AE::Components {
         in.Read("margin_bottom", m_margin_bottom);
         in.EndSection();
         MarkDirty();
-    }
-
-    void UIRect::RenderProperties(int &id) {
-        Vec2::RenderProperty(id, "Position", m_position, {-10000.0f, -10000.0f}, {10000.0f, 10000.0f});
-        Vec2::RenderProperty(id, "Size", m_size, {0.0f, 0.0f}, {10000.0f, 10000.0f});
-
-        Enum::RenderProperty<AnchorPreset>(id, "Anchor", m_anchor,
-                                           {{AnchorPreset::TopLeft, "Top Left"},
-                                            {AnchorPreset::TopCenter, "Top Center"},
-                                            {AnchorPreset::TopRight, "Top Right"},
-                                            {AnchorPreset::CenterLeft, "Center Left"},
-                                            {AnchorPreset::Center, "Center"},
-                                            {AnchorPreset::CenterRight, "Center Right"},
-                                            {AnchorPreset::BottomLeft, "Bottom Left"},
-                                            {AnchorPreset::BottomCenter, "Bottom Center"},
-                                            {AnchorPreset::BottomRight, "Bottom Right"},
-                                            {AnchorPreset::Stretch, "Stretch"}});
-
-        Enum::RenderProperty<PivotPreset>(id, "Pivot", m_pivot,
-                                          {{PivotPreset::TopLeft, "Top Left"},
-                                           {PivotPreset::TopCenter, "Top Center"},
-                                           {PivotPreset::TopRight, "Top Right"},
-                                           {PivotPreset::CenterLeft, "Center Left"},
-                                           {PivotPreset::Center, "Center"},
-                                           {PivotPreset::CenterRight, "Center Right"},
-                                           {PivotPreset::BottomLeft, "Bottom Left"},
-                                           {PivotPreset::BottomCenter, "Bottom Center"},
-                                           {PivotPreset::BottomRight, "Bottom Right"}});
-
-        ImGui::Separator();
-        ImGui::Text("Margins");
-        Float::RenderProperty(id, "Left", m_margin_left, 0.0f);
-        Float::RenderProperty(id, "Right", m_margin_right, 0.0f);
-        Float::RenderProperty(id, "Top", m_margin_top, 0.0f);
-        Float::RenderProperty(id, "Bottom", m_margin_bottom, 0.0f);
     }
 
     /**

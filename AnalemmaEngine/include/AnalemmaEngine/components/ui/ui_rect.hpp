@@ -11,7 +11,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 #include <glm/glm.hpp>
 
 namespace AE::Components {
@@ -36,7 +35,7 @@ namespace AE::Components {
      *   g_ecs.AddComponent<UIRect>(button_entity, button_rect);
      * @endcode
      */
-    class UIRect : public Core::IComponent, public Core::DirtyFlagBase, public Editor::IPropertyRenderable {
+    class UIRect : public Core::IComponent, public Core::DirtyFlagBase {
     public:
         /**
          * @enum AnchorPreset
@@ -120,7 +119,6 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
 
     private:
         /**

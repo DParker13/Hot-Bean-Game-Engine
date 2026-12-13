@@ -10,14 +10,7 @@
 
 #include <AnalemmaEngine/components/ui/slider.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/color.hpp>
-#include <AnalemmaEngine/editor/property_nodes/enum.hpp>
-#include <AnalemmaEngine/editor/property_nodes/int.hpp>
-#include <AnalemmaEngine/editor/property_nodes/string.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     void Slider::Deserialize(Core::ISerializationReader &in) {
         in.BeginSection("Slider");
         in.Read("text", m_text);
@@ -61,17 +54,4 @@ namespace AE::Components {
      */
     const char *Slider::GetChar() const { return m_text.data(); }
 
-    void Slider::RenderProperties(int &id) {
-        String::RenderProperty(id, "Text", m_text);
-        Color::RenderProperty(id, "Foreground Color", m_foreground_color);
-        Color::RenderProperty(id, "Background Color", m_background_color);
-        Enum::RenderProperty(id, "Font Style", m_style,
-                             {{TTF_STYLE_NORMAL, "Normal"},
-                              {TTF_STYLE_BOLD, "Bold"},
-                              {TTF_STYLE_ITALIC, "Italic"},
-                              {TTF_STYLE_UNDERLINE, "Underline"},
-                              {TTF_STYLE_STRIKETHROUGH, "Strikethrough"}});
-        Int::RenderProperty(id, "Font Size", reinterpret_cast<int &>(m_size));
-        Int::RenderProperty(id, "Wrapping Width", reinterpret_cast<int &>(m_wrapping_width));
-    }
 } // namespace AE::Components

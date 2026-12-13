@@ -10,13 +10,7 @@
 
 #include <AnalemmaEngine/components/miscellaneous/transform_2d.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/float.hpp>
-#include <AnalemmaEngine/editor/property_nodes/int.hpp>
-#include <AnalemmaEngine/editor/property_nodes/vec2.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     void Transform2D::Serialize(Core::ISerializationWriter &out) const {
         out.BeginSection("Transform2D");
         if (m_layer != 0) {
@@ -61,18 +55,4 @@ namespace AE::Components {
         MarkDirty();
     }
 
-    void Transform2D::RenderProperties(int &id) {
-        bool changed = false;
-
-        changed |= Int::RenderProperty(id, "Layer", reinterpret_cast<int &>(m_layer));
-        changed |= Int::RenderProperty(id, "Parent", reinterpret_cast<int &>(m_parent), -1);
-        ImGui::Separator();
-        changed |= Vec2::RenderProperty(id, "Local Position", m_local_position);
-        changed |= Float::RenderProperty(id, "Local Rotation", m_local_rotation);
-        changed |= Vec2::RenderProperty(id, "Local Scale", m_local_scale);
-
-        if (changed) {
-            MarkDirty();
-        }
-    }
 } // namespace AE::Components

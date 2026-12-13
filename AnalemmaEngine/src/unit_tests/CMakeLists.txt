@@ -7,6 +7,7 @@ add_executable(AnalemmaEngine_Managers_Test
     sparse_set_test.cpp
     yaml_serialization_reader_test.cpp
     binary_serializer_test.cpp
+    component_property_renderers_test.cpp
 )
 
 target_include_directories(AnalemmaEngine_Managers_Test PRIVATE

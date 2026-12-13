@@ -11,14 +11,13 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
     /**
      * @brief Name component for identifying entities
      * Stores a human-readable name for an entity.
      */
-    struct Name : public Core::IComponent, public Editor::IPropertyRenderable {
+    struct Name : public Core::IComponent {
         std::string m_name = "";
 
         DEFINE_NAME("Name");
@@ -26,6 +25,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

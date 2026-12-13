@@ -11,7 +11,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
     /**
@@ -20,7 +19,7 @@ namespace AE::Components {
      * Stores the name of a script registered by the loaded game module.
      * The ScriptSystem instantiates the script and forwards game loop hooks to it.
      */
-    struct Script : public Core::IComponent, public Editor::IPropertyRenderable {
+    struct Script : public Core::IComponent {
         std::string m_script_name = "";
 
         DEFINE_NAME("Script");
@@ -28,6 +27,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

@@ -11,7 +11,6 @@
 #pragma once
 
 #include <AnalemmaEngine/core/all_core.hpp>
-#include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 
 namespace AE::Components {
 
@@ -21,7 +20,7 @@ namespace AE::Components {
      * Renders basic geometric shapes (rectangles, circles, lines).
      * Supports filled and outlined rendering modes.
      */
-    struct Shape : public Core::IComponent, public Core::DirtyFlagBase, public Editor::IPropertyRenderable {
+    struct Shape : public Core::IComponent, public Core::DirtyFlagBase {
         enum class ShapeType { Box, Circle };
 
         ShapeType m_type = ShapeType::Box;
@@ -34,6 +33,5 @@ namespace AE::Components {
 
         void Serialize(Core::ISerializationWriter &out) const override;
         void Deserialize(Core::ISerializationReader &in) override;
-        void RenderProperties(int &id) override;
     };
 } // namespace AE::Components

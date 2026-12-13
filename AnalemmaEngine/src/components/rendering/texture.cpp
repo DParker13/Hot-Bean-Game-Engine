@@ -10,12 +10,7 @@
 
 #include <AnalemmaEngine/components/rendering/texture.hpp>
 
-#include <AnalemmaEngine/editor/property_nodes/texture_preview.hpp>
-#include <AnalemmaEngine/editor/property_nodes/vec2.hpp>
-
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     Texture::~Texture() {
         if (m_texture) {
             SDL_DestroyTexture(m_texture);
@@ -34,11 +29,4 @@ namespace AE::Components {
         in.EndSection();
     }
 
-    void Texture::RenderProperties(int &id) {
-        if (Vec2::RenderProperty(id, "Size", m_size, {0.0f, 0.0f})) {
-            MarkDirty();
-        }
-
-        TexturePreview::RenderProperty(id, "Texture Preview", m_texture);
-    }
 } // namespace AE::Components

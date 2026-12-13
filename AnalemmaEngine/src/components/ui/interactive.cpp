@@ -21,5 +21,4 @@ namespace AE::Components {
         out.EndSection();
     }
 
-    void Interactive::RenderProperties(int &id) {}
 } // namespace AE::Components

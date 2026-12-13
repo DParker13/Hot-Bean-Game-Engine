@@ -9,12 +9,14 @@
  */
 #pragma once
 
-#include <functional>
 #include <imgui.h>
+#include <optional>
 
 #include <AnalemmaEngine/application/application.hpp>
 #include <AnalemmaEngine/editor/iproperty_renderable.hpp>
 #include <AnalemmaEngine/editor/window_base.hpp>
+
+#include "../component_property_renderers.hpp"
 
 namespace AE::Editor {
     /**
@@ -27,12 +29,27 @@ namespace AE::Editor {
     class PropertyWindow : public WindowBase {
     private:
         std::vector<std::pair<std::string, IPropertyRenderable *>> m_properties;
+        ComponentPropertyRenderers m_component_renderers;
+        std::optional<Core::EntityID> m_selected_entity;
 
     public:
         PropertyWindow() : WindowBase("Properties") {}
         ~PropertyWindow() = default;
 
         void RenderWindow() override;
-        void SetProperties(std::vector<std::pair<std::string, IPropertyRenderable *>> properties);
+
+        /// @brief Set the custom properties for the property window.
+        /// @param properties A vector of property names and their corresponding renderable objects.
+        void SetProperties(std::vector<std::pair<std::string, IPropertyRenderable *>> properties) {
+            m_selected_entity.reset();
+            m_properties = std::move(properties);
+        }
+
+        /// @brief Set the selected entity for the property window.
+        /// @param entity The ID of the entity to select.
+        void SetSelectedEntity(Core::EntityID entity) {
+            m_properties.clear();
+            m_selected_entity = entity;
+        }
     };
 } // namespace AE::Editor

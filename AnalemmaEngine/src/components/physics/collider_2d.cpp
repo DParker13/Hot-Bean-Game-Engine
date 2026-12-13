@@ -11,8 +11,6 @@
 #include <AnalemmaEngine/components/physics/collider_2d.hpp>
 
 namespace AE::Components {
-    using namespace Editor::PropertyNodes;
-
     void Collider2D::Serialize(Core::ISerializationWriter &out) const {
         out.BeginSection("Collider2D");
         out.Write("bounding_box", m_size);
@@ -27,10 +25,4 @@ namespace AE::Components {
         in.EndSection();
     }
 
-    void Collider2D::RenderProperties(int &id) {
-        Enum::RenderProperty<ColliderShape>(id, "Shape", m_shape,
-                                            {{ColliderShape::Box, "Box"}, {ColliderShape::Circle, "Circle"}});
-        Vec2::RenderProperty(id, "Size", m_size);
-        Bool::RenderProperty(id, "Is Trigger", m_is_trigger);
-    }
 } // namespace AE::Components

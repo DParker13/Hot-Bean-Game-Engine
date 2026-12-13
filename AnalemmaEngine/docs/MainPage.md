@@ -73,8 +73,9 @@ AnalemmaEngine/
 
 ### Component System
 Components derive from `AE::Core::IComponent`, which provides naming and serialization
-interfaces. Components can also implement `AE::Editor::IPropertyRenderable` for
-editing in the editor or use `DirtyFlagBase` to track changes.
+interfaces. Components can use `DirtyFlagBase` to track changes. Property drawing
+is registered separately in the editor's `ComponentPropertyRenderers`; custom
+components need an editor-side renderer to appear in the property window.
 
 ## Building the Engine
 

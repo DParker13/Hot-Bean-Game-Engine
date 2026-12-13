@@ -18,9 +18,10 @@ namespace AE::Systems {
     using namespace Components;
     using namespace Application::Events;
 
+    /// @brief Handles input events for interactive UI elements.
+    /// @param event The SDL event to process.
     void InteractSystem::OnEvent(SDL_Event &event) {
         for (auto &entity : m_entities) {
-            auto &button = g_ecs.GetComponent<Interactive>(entity);
             auto &texture = g_ecs.GetComponent<Texture>(entity);
 
             auto mouse_buttons_pressed = g_app.GetInputEventManager().GetMouseButtonsPressed();
@@ -41,9 +42,9 @@ namespace AE::Systems {
                 int screen_width, screen_height;
                 SDL_GetRenderOutputSize(g_app.GetRenderer(), &screen_width, &screen_height);
 
-                SDL_FRect button_rect = ui_rect.GetScreenBounds(screen_width, screen_height);
-                if (SDL_PointInRectFloat(&mouse_point, &button_rect)) {
-                    // Button was clicked - emit click event
+                SDL_FRect rect = ui_rect.GetScreenBounds(screen_width, screen_height);
+                if (SDL_PointInRectFloat(&mouse_point, &rect)) {
+                    // Interactive element was clicked - emit click event
                     g_app.GetEventManager().Emit(OnClickEvent{entity});
                 }
             }
@@ -58,11 +59,11 @@ namespace AE::Systems {
                     auto screen_pos =
                         g_app.GetCameraManager().CalculateScreenPosition(camera, camera_transform, transform);
 
-                    SDL_FRect button_rect = {screen_pos.x - (texture.m_size.x / 2),
-                                             screen_pos.y - (texture.m_size.y / 2), texture.m_size.x, texture.m_size.y};
+                    SDL_FRect rect = {screen_pos.x - (texture.m_size.x / 2), screen_pos.y - (texture.m_size.y / 2),
+                                      texture.m_size.x, texture.m_size.y};
 
-                    if (SDL_PointInRectFloat(&mouse_point, &button_rect)) {
-                        // Button was clicked - emit click event
+                    if (SDL_PointInRectFloat(&mouse_point, &rect)) {
+                        // Interactive element was clicked - emit click event
                         g_app.GetEventManager().Emit(OnClickEvent{entity});
                     }
                 }
@@ -70,6 +71,9 @@ namespace AE::Systems {
         }
     }
 
+    /// @brief Checks if the mouse has swept through the given rectangle between the previous and current frames.
+    /// @param rect The rectangle to check against.
+    /// @return True if the mouse swept through the rectangle, false otherwise.
     bool InteractSystem::DidMouseSweepThroughRect(const SDL_FRect &rect) const {
         float x1 = m_previous_mouse_position.x;
         float y1 = m_previous_mouse_position.y;
@@ -83,9 +87,7 @@ namespace AE::Systems {
         return SDL_GetRectAndLineIntersectionFloat(&rect, &x1, &y1, &x2, &y2);
     }
 
-    /**
-     * Updates all UI element textures
-     */
+    /// @brief Updates the interaction state of UI elements based on mouse input.
     void InteractSystem::OnUpdate() {
         SDL_GetMouseState(&m_current_mouse_position.x, &m_current_mouse_position.y);
 
@@ -95,7 +97,7 @@ namespace AE::Systems {
         }
 
         for (auto &entity : m_entities) {
-            auto &button = g_ecs.GetComponent<Interactive>(entity);
+            auto &interactive = g_ecs.GetComponent<Interactive>(entity);
             auto &texture = g_ecs.GetComponent<Texture>(entity);
 
             SDL_FPoint mouse_point = m_current_mouse_position;
@@ -110,11 +112,11 @@ namespace AE::Systems {
                 int screen_width, screen_height;
                 SDL_GetRenderOutputSize(g_app.GetRenderer(), &screen_width, &screen_height);
 
-                SDL_FRect button_rect = ui_rect.GetScreenBounds(screen_width, screen_height);
-                currently_hovered = SDL_PointInRectFloat(&mouse_point, &button_rect);
+                SDL_FRect rect = ui_rect.GetScreenBounds(screen_width, screen_height);
+                currently_hovered = SDL_PointInRectFloat(&mouse_point, &rect);
 
-                if (!currently_hovered && !button.m_mouse_hover) {
-                    swept_through_while_outside = DidMouseSweepThroughRect(button_rect);
+                if (!currently_hovered && !interactive.m_mouse_hover) {
+                    swept_through_while_outside = DidMouseSweepThroughRect(rect);
                 }
             }
             else {
@@ -127,27 +129,27 @@ namespace AE::Systems {
 
                     auto screen_pos =
                         g_app.GetCameraManager().CalculateScreenPosition(camera, camera_transform, transform);
-                    SDL_FRect button_rect = {screen_pos.x - (texture.m_size.x / 2),
-                                             screen_pos.y - (texture.m_size.y / 2), texture.m_size.x, texture.m_size.y};
+                    SDL_FRect rect = {screen_pos.x - (texture.m_size.x / 2), screen_pos.y - (texture.m_size.y / 2),
+                                      texture.m_size.x, texture.m_size.y};
 
-                    if (SDL_PointInRectFloat(&mouse_point, &button_rect)) {
+                    if (SDL_PointInRectFloat(&mouse_point, &rect)) {
                         currently_hovered = true;
                         break;
                     }
 
-                    if (!button.m_mouse_hover && DidMouseSweepThroughRect(button_rect)) {
+                    if (!interactive.m_mouse_hover && DidMouseSweepThroughRect(rect)) {
                         swept_through_while_outside = true;
                     }
                 }
             }
 
-            if ((currently_hovered && !button.m_mouse_hover) || swept_through_while_outside) {
+            if ((currently_hovered && !interactive.m_mouse_hover) || swept_through_while_outside) {
                 g_app.GetEventManager().Emit(OnEnterEvent{entity});
-                button.m_mouse_hover = true;
+                interactive.m_mouse_hover = true;
             }
-            if (!currently_hovered && button.m_mouse_hover) {
+            if (!currently_hovered && interactive.m_mouse_hover) {
                 g_app.GetEventManager().Emit(OnExitEvent{entity});
-                button.m_mouse_hover = false;
+                interactive.m_mouse_hover = false;
             }
         }
 

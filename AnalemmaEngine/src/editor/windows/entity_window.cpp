@@ -40,16 +40,7 @@ namespace AE::Editor {
 
     void EntityWindow::EntitySelected(EntityID entity) {
         if (m_property_window) {
-            std::vector<std::pair<std::string, IPropertyRenderable *>> property_nodes;
-            for (IComponent *component : g_ecs.GetAllComponents(entity)) {
-                IPropertyRenderable *renderable = dynamic_cast<IPropertyRenderable *>(component);
-                IName *nameable = dynamic_cast<IName *>(component);
-
-                if (renderable && nameable) {
-                    property_nodes.push_back({std::string(nameable->GetName()), renderable});
-                }
-            }
-            m_property_window->SetProperties(property_nodes);
+            m_property_window->SetSelectedEntity(entity);
         }
         else {
             LOG(LoggingType::Error, "Property window was never setup.");
