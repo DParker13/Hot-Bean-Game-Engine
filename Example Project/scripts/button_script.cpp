@@ -24,7 +24,7 @@ namespace Scripts {
         m_event_subscription_handles.push_back(
             g_app.GetEventManager().Subscribe<OnEnterEvent>([entity](const OnEnterEvent &evt) {
                 if (evt.entity_id == entity) {
-                    LOG(LoggingType::INFO, "Test Button entered!");
+                    LOG(LoggingType::Info, "Test Button entered!");
                     auto &text = g_ecs.GetComponent<Text>(entity);
                     text.m_background_color = {255, 255, 255, 255};
                     text.MarkDirty();
@@ -33,7 +33,7 @@ namespace Scripts {
         m_event_subscription_handles.push_back(
             g_app.GetEventManager().Subscribe<OnExitEvent>([entity](const OnExitEvent &evt) {
                 if (evt.entity_id == entity) {
-                    LOG(LoggingType::INFO, "Test Button exited!");
+                    LOG(LoggingType::Info, "Test Button exited!");
                     auto &text = g_ecs.GetComponent<Text>(entity);
                     text.m_background_color = {0, 0, 0, 255};
                     text.MarkDirty();
@@ -42,7 +42,7 @@ namespace Scripts {
         m_event_subscription_handles.push_back(
             g_app.GetEventManager().Subscribe<OnClickEvent>([entity](const OnClickEvent &evt) {
                 if (evt.entity_id == entity) {
-                    LOG(LoggingType::INFO, "Test Button clicked!");
+                    LOG(LoggingType::Info, "Test Button clicked!");
                     auto &text = g_ecs.GetComponent<Text>(entity);
                     text.m_background_color = {255, 0, 0, 255};
                     text.MarkDirty();

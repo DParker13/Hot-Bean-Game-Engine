@@ -120,21 +120,21 @@ namespace HBE::Application::Managers {
 
         std::filesystem::path resolved_path = ResolveModulePath(path);
         if (resolved_path.empty()) {
-            LOG(LoggingType::ERROR, "Game module not found: " + path.string());
+            LOG(LoggingType::Error, "Game module not found: " + path.string());
             return false;
         }
 
-        LOG(LoggingType::INFO, "Loading game module: " + resolved_path.string());
+        LOG(LoggingType::Info, "Loading game module: " + resolved_path.string());
 
         m_module_handle = OpenLibrary(resolved_path);
         if (!m_module_handle) {
-            LOG(LoggingType::ERROR, "Failed to load game module: " + GetLibraryError());
+            LOG(LoggingType::Error, "Failed to load game module: " + GetLibraryError());
             return false;
         }
 
         auto register_fn = reinterpret_cast<RegisterGameModuleFn>(GetSymbol("RegisterGameModule"));
         if (!register_fn) {
-            LOG(LoggingType::ERROR, "Game module does not export RegisterGameModule: " + resolved_path.string());
+            LOG(LoggingType::Error, "Game module does not export RegisterGameModule: " + resolved_path.string());
             CloseLibrary(m_module_handle);
             m_module_handle = nullptr;
             return false;
@@ -143,12 +143,12 @@ namespace HBE::Application::Managers {
         m_module_path = resolved_path;
 
         if (!register_fn(*this)) {
-            LOG(LoggingType::ERROR, "RegisterGameModule failed for: " + resolved_path.string());
+            LOG(LoggingType::Error, "RegisterGameModule failed for: " + resolved_path.string());
             UnloadModule();
             return false;
         }
 
-        LOG(LoggingType::INFO, "Game module loaded: " + resolved_path.string());
+        LOG(LoggingType::Info, "Game module loaded: " + resolved_path.string());
         return true;
     }
 
@@ -158,7 +158,7 @@ namespace HBE::Application::Managers {
             return;
         }
 
-        LOG(LoggingType::INFO, "Unloading game module: " + m_module_path.string());
+        LOG(LoggingType::Info, "Unloading game module: " + m_module_path.string());
 
         // Destroy module-owned objects (e.g. script instances) before closing the library
         for (auto &[id, callback] : m_pre_unload_callbacks) {
@@ -169,7 +169,7 @@ namespace HBE::Application::Managers {
         auto &scene_manager = g_app.GetSceneManager();
         for (const auto &scene_name : m_module_scene_names) {
             auto current_scene = scene_manager.GetCurrentScene();
-            if (current_scene && current_scene->m_name == scene_name) {
+            if (current_scene && current_scene->GetName() == scene_name) {
                 scene_manager.UnloadScene();
             }
 
@@ -190,7 +190,7 @@ namespace HBE::Application::Managers {
         m_module_handle = nullptr;
         m_module_path.clear();
 
-        LOG(LoggingType::INFO, "Game module unloaded.");
+        LOG(LoggingType::Info, "Game module unloaded.");
     }
 
     /// @brief Check if a script with the given name has been registered by the module.

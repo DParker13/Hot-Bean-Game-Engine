@@ -14,12 +14,17 @@
 #include <HotBeanEngine/serializers/yaml/yaml_serialization_reader.hpp>
 #include <HotBeanEngine/serializers/yaml/yaml_serialization_writer.hpp>
 
+#include <stdexcept>
+
 namespace HBE::Serializers {
     using namespace Core;
     using namespace Components;
 
-    void YamlEntitySerializer::Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append) {
-        assert(!filepath.empty() && "Current filepath is empty.");
+    bool YamlEntitySerializer::Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append) {
+        if (filepath.empty()) {
+            LOG(Core::LoggingType::Error, "Failed to serialize YAML scene: filepath is empty.");
+            return false;
+        }
 
         try {
             YAML::Emitter out;
@@ -33,14 +38,19 @@ namespace HBE::Serializers {
             SerializeEntities(writer, -1);
             writer << YAML::EndMap;
 
-            writer.WriteToFile(filepath, append ? ISerializationWriter::FileWriteMode::Append
-                                                : ISerializationWriter::FileWriteMode::Overwrite);
+            if (!out.good() || !writer.WriteToFile(filepath, append ? ISerializationWriter::FileWriteMode::Append
+                                                                    : ISerializationWriter::FileWriteMode::Overwrite)) {
+                LOG(Core::LoggingType::Error, "Failed to write YAML scene: " + filepath.string());
+                return false;
+            }
+            return true;
         } catch (const std::exception &e) {
-            LOG(Core::LoggingType::ERROR,
+            LOG(Core::LoggingType::Error,
                 "Failed to serialize YAML scene: " + filepath.string() + " with error: " + e.what());
         } catch (...) {
-            LOG(Core::LoggingType::ERROR, "Failed to serialize YAML scene: " + filepath.string());
+            LOG(Core::LoggingType::Error, "Failed to serialize YAML scene: " + filepath.string());
         }
+        return false;
     }
 
     void YamlEntitySerializer::MapParentEntities() {
@@ -69,20 +79,20 @@ namespace HBE::Serializers {
 
     // TODO: Replace this with a better solution. Maybe use the TransformSystem.m_entities member instead
     void YamlEntitySerializer::SerializeEntities(YamlWriter &out, EntityID parent_entity) {
-        assert(m_parent_entity_map.find(parent_entity) != m_parent_entity_map.end() && "Parent entity not found.");
-
         out << YAML::Key << "Entities" << YAML::Value << YAML::BeginSeq;
 
         // Iterate over the root entities
-        for (EntityID entity : m_parent_entity_map[parent_entity]) {
-            SerializeEntity(out, entity);
+        if (parent_entity != -1 && m_parent_entity_map.find(parent_entity) != m_parent_entity_map.end()) {
+            for (EntityID entity : m_parent_entity_map[parent_entity]) {
+                SerializeEntity(out, entity);
+            }
         }
 
         out << YAML::EndSeq;
     }
 
     void YamlEntitySerializer::SerializeEntity(YamlWriter &out, EntityID entity) {
-        LOG(LoggingType::INFO, "Serializing EntityID \"" + std::to_string(entity) + "\"");
+        LOG(LoggingType::Info, "Serializing EntityID \"" + std::to_string(entity) + "\"");
 
         out << YAML::BeginMap;
         out << YAML::Key << "Entity" << YAML::Value << YAML::BeginMap;
@@ -90,7 +100,7 @@ namespace HBE::Serializers {
         // Serialize entity's components
         std::vector<IComponent *> components = g_ecs.GetAllComponents(entity);
         for (int i = 0; i < components.size(); i++) {
-            LOG(LoggingType::INFO, "Serializing Component \"" + std::string(components[i]->GetName()) + "\"");
+            LOG(LoggingType::Info, "Serializing Component \"" + std::string(components[i]->GetName()) + "\"");
 
             YamlWriter writer(out);
             components[i]->Serialize(writer);
@@ -104,18 +114,30 @@ namespace HBE::Serializers {
         out << YAML::EndMap;
     }
 
-    void YamlEntitySerializer::Deserialize(std::filesystem::path filepath, Core::ISerializable &object) {
-        assert(!filepath.empty() && "Current filepath is empty.");
+    bool YamlEntitySerializer::Deserialize(std::filesystem::path filepath, Core::ISerializable &object) {
+        if (filepath.empty()) {
+            LOG(Core::LoggingType::Error, "Failed to deserialize YAML scene: filepath is empty.");
+            return false;
+        }
 
-        // Parse the YAML data
-        YAML::Node scene = YAML::LoadFile(filepath.string());
+        try {
+            // Parse the YAML data
+            YAML::Node scene = YAML::LoadFile(filepath.string());
 
-        YamlReader reader(scene, filepath);
-        DeserializeEntities(reader, -1);
+            YamlReader reader(scene, filepath);
+            DeserializeEntities(reader, -1);
+            return true;
+        } catch (const std::exception &e) {
+            LOG(Core::LoggingType::Error,
+                "Failed to deserialize YAML scene: " + filepath.string() + " with error: " + e.what());
+        } catch (...) {
+            LOG(Core::LoggingType::Error, "Failed to deserialize YAML scene: " + filepath.string());
+        }
+        return false;
     }
 
     void YamlEntitySerializer::DeserializeEntity(const YamlReader &reader, EntityID parent_entity, EntityID entity) {
-        LOG(LoggingType::INFO, "Loading EntityID \"" + std::to_string(entity) + "\"");
+        LOG(LoggingType::Info, "Loading EntityID \"" + std::to_string(entity) + "\"");
 
         YamlReader component_reader = reader["Entity"];
 
@@ -133,11 +155,12 @@ namespace HBE::Serializers {
 
             // Get the component data
             if (g_ecs.IsComponentRegistered(component_name)) {
-                LOG(LoggingType::INFO, "Loading component: " + component_name);
+                LOG(LoggingType::Info, "Loading component: " + component_name);
                 g_app.GetComponentFactory().CreateComponent(component_name, component_reader, parent_entity, entity);
             }
             else {
-                LOG(LoggingType::FATAL, "Component " + component_name + " is not registered.");
+                LOG(LoggingType::Error, "Component " + component_name + " is not registered.");
+                throw std::runtime_error("Unregistered component: " + component_name);
             }
         }
     }

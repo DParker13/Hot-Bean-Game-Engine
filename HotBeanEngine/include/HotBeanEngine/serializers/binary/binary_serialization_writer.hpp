@@ -36,9 +36,11 @@ namespace HBE::Serializers {
         void Write(const std::string &key, const std::vector<std::string> &value) override;
         void Write(const std::string &key, const std::vector<std::filesystem::path> &value) override;
 
-        void WriteToFile(const std::filesystem::path &filepath,
-                         Core::ISerializationWriter::FileWriteMode mode =
-                             Core::ISerializationWriter::FileWriteMode::Overwrite) const override {}
+        bool WriteToFile(const std::filesystem::path &,
+                         Core::ISerializationWriter::FileWriteMode =
+                             Core::ISerializationWriter::FileWriteMode::Overwrite) const override {
+            return false;
+        }
     };
 
 } // namespace HBE::Serializers

@@ -52,15 +52,23 @@ TEST_CASE("BinarySerializer: creates a missing file and preserves overwrite beha
     source.value = 42;
 
     REQUIRE_FALSE(std::filesystem::exists(path));
-    serializer.Serialize(path, source);
+    REQUIRE(serializer.Serialize(path, source));
     REQUIRE(std::filesystem::is_regular_file(path));
 
     TestObject restored;
-    serializer.Deserialize(path, restored);
+    REQUIRE(serializer.Deserialize(path, restored));
     REQUIRE(restored.value == 42);
 
     source.value = 7;
-    serializer.Serialize(path, source);
-    serializer.Deserialize(path, restored);
+    REQUIRE(serializer.Serialize(path, source));
+    REQUIRE(serializer.Deserialize(path, restored));
     REQUIRE(restored.value == 7);
+}
+
+TEST_CASE("BinarySerializer: reports failed file operations") {
+    TemporaryDirectory directory;
+    HBE::Serializers::BinarySerializer serializer;
+    TestObject object;
+
+    REQUIRE_FALSE(serializer.Deserialize(directory.Path() / "missing.bin", object));
 }

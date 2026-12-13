@@ -12,8 +12,8 @@
 #include <HotBeanEngine/application/application.hpp>
 #include <HotBeanEngine/application/macros.hpp>
 #include <SDL3/SDL_dialog.h>
-#include <imgui.h>
 #include <functional>
+#include <imgui.h>
 #include <string>
 
 namespace HBE::Editor {
@@ -81,6 +81,16 @@ namespace HBE::Editor {
         colors[ImGuiCol_TextSelectedBg] = ImVec4(0.23f, 0.61f, 0.68f, 0.35f);
     }
 
+    constexpr SDL_DialogFileFilter kSceneFileFilters[] = {
+        {"Scene Files", "yaml;yml"},
+        {"All Files", "*"},
+    };
+
+    constexpr SDL_DialogFileFilter kProjectFileFilters[] = {
+        {"Project Files", "yaml;yml"},
+        {"All Files", "*"},
+    };
+
     /**
      * @brief Generic SDL open-file-dialog callback.
      *
@@ -96,13 +106,13 @@ namespace HBE::Editor {
         auto *callback = static_cast<std::function<void(std::string_view)> *>(userdata);
 
         if (filelist == nullptr) {
-            LOG(HBE::Core::LoggingType::ERROR, std::string("Failed to open file dialog: ") + SDL_GetError());
+            LOG(HBE::Core::LoggingType::Error, std::string("Failed to open file dialog: ") + SDL_GetError());
         }
         else if (*filelist == nullptr) {
-            LOG(HBE::Core::LoggingType::INFO, "File selection canceled.");
+            LOG(HBE::Core::LoggingType::Info, "File selection canceled.");
         }
         else {
-            LOG(HBE::Core::LoggingType::INFO, std::string("Selected file: ") + filelist[0]);
+            LOG(HBE::Core::LoggingType::Info, std::string("Selected file: ") + filelist[0]);
             (*callback)(filelist[0]);
         }
 
@@ -124,13 +134,13 @@ namespace HBE::Editor {
         auto *callback = static_cast<std::function<void(std::string_view)> *>(userdata);
 
         if (filelist == nullptr) {
-            LOG(HBE::Core::LoggingType::ERROR, std::string("Failed to open file dialog: ") + SDL_GetError());
+            LOG(HBE::Core::LoggingType::Error, std::string("Failed to open file dialog: ") + SDL_GetError());
         }
         else if (*filelist == nullptr) {
-            LOG(HBE::Core::LoggingType::INFO, "File selection canceled.");
+            LOG(HBE::Core::LoggingType::Info, "File selection canceled.");
         }
         else {
-            LOG(HBE::Core::LoggingType::INFO, std::string("Selected file: ") + filelist[0]);
+            LOG(HBE::Core::LoggingType::Info, std::string("Selected file: ") + filelist[0]);
             (*callback)(filelist[0]);
         }
 
@@ -197,7 +207,7 @@ namespace HBE::Editor {
         std::shared_ptr<HBE::Core::ISerializer> serializer =
             g_app.GetSerializationManager().GetSerializer("BasicSerializer");
         if (!serializer->FileExists(HBE::Core::CONFIG_DIRECTORY / HBE::Core::CONFIG_NAME)) {
-            LOG(HBE::Core::LoggingType::WARNING,
+            LOG(HBE::Core::LoggingType::Warning,
                 "Config file could not be found, creating a new one (default settings).");
         }
 

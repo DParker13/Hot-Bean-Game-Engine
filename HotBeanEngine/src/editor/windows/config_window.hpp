@@ -26,7 +26,7 @@ namespace HBE::Editor {
         bool m_was_opened = false;
         bool m_log_to_console = true;
         std::filesystem::path m_startup_project;
-        LoggingType m_log_level = LoggingType::DEBUG;
+        LoggingType m_log_level = LoggingType::Debug;
         std::filesystem::path m_logging_directory;
 
     public:

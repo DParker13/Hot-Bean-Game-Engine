@@ -14,6 +14,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    # Disconnect FetchContent updates for Debug builds to speed up the configuration process
     set(FETCHCONTENT_UPDATES_DISCONNECTED TRUE)
 endif()
 message(STATUS "Setting build type to '${CMAKE_BUILD_TYPE}'")

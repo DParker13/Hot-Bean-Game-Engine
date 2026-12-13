@@ -54,20 +54,20 @@ namespace HBE::Application::Managers {
         std::string_view level_tag;
 
         switch (type) {
-        case LoggingType::DEBUG:
+        case LoggingType::Debug:
             level_tag = "[DEBUG]\t";
             break;
-        case LoggingType::INFO:
+        case LoggingType::Info:
             level_tag = "[INFO]\t";
             break;
-        case LoggingType::WARNING:
+        case LoggingType::Warning:
             level_tag = "[WARNING]\t";
             break;
-        case LoggingType::ERROR:
+        case LoggingType::Error:
             level_tag = "[ERROR]\t";
             out_stream = &std::cerr;
             break;
-        case LoggingType::FATAL:
+        case LoggingType::Fatal:
             level_tag = "[FATAL]\t";
             out_stream = &std::cerr;
             break;
@@ -79,8 +79,8 @@ namespace HBE::Application::Managers {
         // Add log level
         final_message << level_tag;
 
-        // Add file, line number, and function (if ERROR or FATAL)
-        if (file && line >= 0 && function && type >= LoggingType::ERROR) {
+        // Add file, line number, and function (if Error or Fatal)
+        if (file && line >= 0 && function && type >= LoggingType::Error) {
             std::string filename = std::filesystem::path(file).filename().string();
             final_message << " [" << filename << ":" << line << " " << function << "()]";
         }
@@ -117,8 +117,8 @@ namespace HBE::Application::Managers {
 
         m_log_file << final_message.str() << std::endl;
 
-        // Close and save the log file if the type is FATAL
-        if (type == LoggingType::FATAL) {
+        // Close and save the log file if the type is Fatal
+        if (type == LoggingType::Fatal) {
             m_log_file.close();
         }
     }

@@ -242,7 +242,7 @@ namespace HBE::Application {
 
         /**
          * @brief Log a message with file, line, and function information.
-         * @param type The logging type (INFO, WARNING, ERROR, etc.).
+         * @param type The logging type (Info, Warning, Error, Fatal, etc.).
          * @param message The message to log.
          * @param file The source file name.
          * @param line The line number.

@@ -26,62 +26,37 @@ namespace HBE::Application::Managers {
         Paused   /// The application is paused.
     };
 
-    /**
-     * @brief Controls application state transitions and manages pause/resume/stop logic.
-     *
-     * This class encapsulates the state machine logic for the application, providing
-     * a clean interface for starting, pausing, stopping, and resuming the game.
-     * It handles scene reloading when transitioning from Stopped to Playing state.
-     */
+    /// @brief Manages the state of the application, including transitions between Stopped, Playing, and Paused states.
     class StateManager {
     private:
         ApplicationState m_state = ApplicationState::Stopped;
+        ApplicationState m_previous_state = ApplicationState::Stopped;
         ApplicationState m_queued_state = ApplicationState::Stopped;
-        bool m_needs_scene_reload = false;
 
     public:
         StateManager() = default;
         ~StateManager() = default;
 
-        /**
-         * @brief Called when transitioning from one state to another.
-         * Handles any necessary setup/cleanup for the state transition.
-         *
-         * @param new_state The new application state
-         */
-        void QueueStateChange(ApplicationState new_state);
+        /// @brief Queues a state change for the application.
+        /// @param new_state The new application state to transition to.
+        void QueueStateChange(ApplicationState new_state) { m_queued_state = new_state; }
 
-        /// @brief Clears the scene reload flag after reloading is complete.
-        void ClearReloadFlag();
+        /// @brief Gets the current application state.
+        /// @return The current ApplicationState.
+        ApplicationState GetState() const { return m_state; }
 
-        /**
-         * @brief Gets the previous application state.
-         * @return The previous ApplicationState
-         */
-        ApplicationState GetState() const;
+        /// @brief Gets the previous application state.
+        /// @return The previous ApplicationState.
+        ApplicationState GetPreviousState() const { return m_previous_state; }
 
-        /**
-         * @brief Checks if the current state matches the given state.
-         * @param state The ApplicationState to check against
-         * @return true if the current state matches, false otherwise
-         */
-        bool IsState(ApplicationState state) const;
+        /// @brief Checks if the application is currently in the specified state.
+        /// @param state The state to check against.
+        /// @return true if the application is in the specified state, false otherwise.
+        bool IsState(ApplicationState state) const { return m_state == state; }
 
     private:
         friend class HBE::Application::Application;
 
-        /**
-         * @brief Called at the start of each frame to process state changes.
-         * Should be called at the beginning of the main loop iteration.
-         */
         void UpdateGameLoopState();
-
-        /**
-         * @brief Checks if the scene needs to be reloaded.
-         * This happens when transitioning from Stopped to Playing.
-         *
-         * @return true if scene reload is needed, false otherwise
-         */
-        bool ShouldReloadScene() const;
     };
 } // namespace HBE::Application::Managers

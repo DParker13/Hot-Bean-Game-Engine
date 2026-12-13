@@ -11,18 +11,10 @@
 #include "config_window.hpp"
 #include "../editor_utils.hpp"
 
-#include <SDL3/SDL_dialog.h>
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
 namespace HBE::Editor {
-    namespace {
-        constexpr SDL_DialogFileFilter kProjectFileFilters[] = {
-            {"Project Files", "yaml;yml"},
-            {"All Files", "*"},
-        };
-    } // namespace
-
     void ConfigWindow::RenderWindow() {
 
         // Load configuration data when the window is first opened
@@ -56,7 +48,7 @@ namespace HBE::Editor {
             }
 
             int log_level_int = static_cast<int>(m_log_level);
-            if (ImGui::Combo("Log Level", &log_level_int, "DEBUG\0INFO\0WARNING\0ERROR\0FATAL\0")) {
+            if (ImGui::Combo("Log Level", &log_level_int, "Debug\0Info\0Warning\0Error\0Fatal\0")) {
                 m_log_level = static_cast<LoggingType>(log_level_int);
             }
 

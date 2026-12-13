@@ -25,5 +25,6 @@ namespace HBE::Editor::Managers {
         bool GenerateSceneBinaries();
         std::filesystem::path GetRootDir() const;
         std::filesystem::path GetBuildDir() const;
+        void CleanBuildDir();
     };
 } // namespace HBE::Editor::Managers

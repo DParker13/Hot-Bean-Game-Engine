@@ -12,7 +12,7 @@
 namespace HBE::Serializers {
     class BinarySerializer : public Core::ISerializer {
     public:
-        void Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) override;
-        void Deserialize(std::filesystem::path filepath, Core::ISerializable &object) override;
+        bool Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) override;
+        bool Deserialize(std::filesystem::path filepath, Core::ISerializable &object) override;
     };
 } // namespace HBE::Serializers

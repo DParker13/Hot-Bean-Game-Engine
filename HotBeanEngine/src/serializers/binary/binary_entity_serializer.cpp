@@ -12,13 +12,16 @@
 namespace HBE::Serializers {
     using namespace Core;
 
-    void BinaryEntitySerializer::Serialize(std::filesystem::path filepath, ISerializable &object, bool append) {
-        assert(!filepath.empty() && "Filepath is empty.");
+    bool BinaryEntitySerializer::Serialize(std::filesystem::path filepath, ISerializable &object, bool append) {
+        if (filepath.empty()) {
+            LOG(LoggingType::Error, "Failed to serialize binary scene: filepath is empty.");
+            return false;
+        }
 
         std::ofstream out(filepath, std::ios::binary);
         if (!out.is_open()) {
-            LOG(LoggingType::ERROR, "Failed to open binary scene for write: " + filepath.string());
-            return;
+            LOG(LoggingType::Error, "Failed to open binary scene for write: " + filepath.string());
+            return false;
         }
 
         try {
@@ -39,15 +42,20 @@ namespace HBE::Serializers {
             if (root_count > 0)
                 WriteEntities(out, -1);
         } catch (const std::exception &e) {
-            LOG(LoggingType::ERROR,
+            LOG(LoggingType::Error,
                 "Failed to serialize binary scene: " + filepath.string() + " with error: " + e.what());
+            return false;
         } catch (...) {
-            LOG(LoggingType::ERROR, "Failed to serialize binary scene: " + filepath.string());
+            LOG(LoggingType::Error, "Failed to serialize binary scene: " + filepath.string());
+            return false;
         }
 
+        out.flush();
         if (!out.good()) {
-            LOG(LoggingType::ERROR, "Failed to write binary scene: " + filepath.string());
+            LOG(LoggingType::Error, "Failed to write binary scene: " + filepath.string());
+            return false;
         }
+        return true;
     }
 
     void BinaryEntitySerializer::WriteEntities(std::ostream &out, EntityID parent_entity) {
@@ -75,48 +83,66 @@ namespace HBE::Serializers {
             WriteEntities(out, entity);
     }
 
-    void BinaryEntitySerializer::Deserialize(std::filesystem::path filepath, ISerializable &object) {
-        assert(!filepath.empty() && "Filepath is empty.");
+    bool BinaryEntitySerializer::Deserialize(std::filesystem::path filepath, ISerializable &object) {
+        if (filepath.empty()) {
+            LOG(LoggingType::Error, "Failed to deserialize binary scene: filepath is empty.");
+            return false;
+        }
 
         std::ifstream in(filepath, std::ios::binary);
         if (!in.is_open()) {
-            LOG(LoggingType::ERROR, "Failed to open binary scene for read: " + filepath.string());
-            return;
+            LOG(LoggingType::Error, "Failed to open binary scene for read: " + filepath.string());
+            return false;
         }
 
         try {
             m_deserialize_source_path = filepath;
 
-            char magic[4];
+            char magic[4]{};
             in.read(magic, 4);
-            if (magic[0] != FormatBinary::MAGIC[0] || magic[1] != FormatBinary::MAGIC[1] ||
+            if (!in || magic[0] != FormatBinary::MAGIC[0] || magic[1] != FormatBinary::MAGIC[1] ||
                 magic[2] != FormatBinary::MAGIC[2] || magic[3] != FormatBinary::MAGIC[3]) {
-                LOG(LoggingType::ERROR, "Invalid binary scene file (bad magic): " + filepath.string());
-                return;
+                LOG(LoggingType::Error, "Invalid binary scene file (bad magic): " + filepath.string());
+                return false;
             }
 
             uint32_t version = ReadT<uint32_t>(in);
-            if (version != FormatBinary::VERSION) {
-                LOG(LoggingType::ERROR,
+            if (!in || version != FormatBinary::VERSION) {
+                LOG(LoggingType::Error,
                     "Unsupported binary scene version " + std::to_string(version) + ": " + filepath.string());
-                return;
+                return false;
             }
 
             uint32_t field_count = ReadT<uint32_t>(in);
+            if (!in) {
+                throw std::runtime_error("Unexpected end of binary scene file.");
+            }
             std::vector<BinaryField> fields(field_count);
-            for (auto &field : fields)
+            for (auto &field : fields) {
                 field = ReadField(in);
+                if (!in) {
+                    throw std::runtime_error("Unexpected end of binary scene file.");
+                }
+            }
 
             BinaryReader reader(std::move(fields), m_deserialize_source_path);
 
             uint32_t root_count = ReadT<uint32_t>(in);
+            if (!in) {
+                throw std::runtime_error("Unexpected end of binary scene file.");
+            }
             ReadEntities(in, -1, root_count);
+            if (!in) {
+                throw std::runtime_error("Unexpected end of binary scene file.");
+            }
+            return true;
         } catch (const std::exception &e) {
-            LOG(LoggingType::ERROR,
+            LOG(LoggingType::Error,
                 "Failed to deserialize binary scene: " + filepath.string() + " with error: " + e.what());
         } catch (...) {
-            LOG(LoggingType::ERROR, "Failed to deserialize binary scene: " + filepath.string());
+            LOG(LoggingType::Error, "Failed to deserialize binary scene: " + filepath.string());
         }
+        return false;
     }
 
     void BinaryEntitySerializer::ReadEntities(std::istream &in, EntityID parent_entity, uint32_t count) {
@@ -141,7 +167,8 @@ namespace HBE::Serializers {
                 g_app.GetComponentFactory().CreateComponent(comp_name, reader, parent_entity, entity);
             }
             else {
-                LOG(LoggingType::ERROR, "Unknown component in binary scene: " + comp_name);
+                LOG(LoggingType::Error, "Unknown component in binary scene: " + comp_name);
+                throw std::runtime_error("Unknown component in binary scene: " + comp_name);
             }
         }
 

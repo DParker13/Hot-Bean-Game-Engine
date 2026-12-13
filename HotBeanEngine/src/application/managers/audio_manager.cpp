@@ -32,11 +32,11 @@ namespace HBE::Application::Managers {
 
         MIX_Audio *audio = MIX_LoadAudio(m_mixer, music_file_path.data(), false);
         if (!audio) {
-            LOG(LoggingType::ERROR, std::string(SDL_GetError()));
+            LOG(LoggingType::Error, std::string(SDL_GetError()));
         }
 
         if (!MIX_SetTrackAudio(m_track_one, audio)) {
-            LOG(LoggingType::ERROR, std::string(SDL_GetError()));
+            LOG(LoggingType::Error, std::string(SDL_GetError()));
         }
     }
 
@@ -51,7 +51,7 @@ namespace HBE::Application::Managers {
     void AudioManager::PlayMusic(int numLoops) {
         if (!MIX_TrackPlaying(m_track_one)) {
             if (!MIX_PlayTrack(m_track_one, numLoops)) {
-                LOG(LoggingType::ERROR, std::string(SDL_GetError()));
+                LOG(LoggingType::Error, std::string(SDL_GetError()));
             }
         }
     }

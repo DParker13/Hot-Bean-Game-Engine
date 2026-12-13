@@ -28,14 +28,14 @@ namespace HBE::Systems {
         auto &script_component = g_ecs.GetComponent<Script>(entity);
 
         if (script_component.m_script_name.empty()) {
-            LOG(LoggingType::WARNING, "Script name is empty for entity " + std::to_string(entity));
+            LOG(LoggingType::Warning, "Script name is empty for entity " + std::to_string(entity));
             return nullptr;
         }
 
         std::unique_ptr<Core::ScriptBase> script =
             g_app.GetModuleManager().CreateScript(script_component.m_script_name);
         if (!script) {
-            LOG(LoggingType::WARNING, "No script registered with name \"" + script_component.m_script_name +
+            LOG(LoggingType::Warning, "No script registered with name \"" + script_component.m_script_name +
                                           "\" for entity " + std::to_string(entity));
             return nullptr;
         }

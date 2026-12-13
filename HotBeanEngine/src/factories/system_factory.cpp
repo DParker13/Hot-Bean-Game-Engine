@@ -6,6 +6,7 @@ namespace HBE::Factories {
     using namespace Systems;
 
     void SystemFactory::RegisterSystems() {
+        // TODO: replace this a proper asset management system for fonts and other resources?
         std::filesystem::path font_path = std::filesystem::current_path().parent_path() / "assets" / "fonts" /
                                           "LT_Superior_Mono" / "LTSuperiorMono-Regular.ttf";
 

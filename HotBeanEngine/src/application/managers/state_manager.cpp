@@ -13,36 +13,23 @@
 
 namespace HBE::Application::Managers {
 
-    void StateManager::QueueStateChange(ApplicationState new_state) { m_queued_state = new_state; }
-
-    void StateManager::ClearReloadFlag() { m_needs_scene_reload = false; }
-
-    ApplicationState StateManager::GetState() const { return m_state; }
-
-    bool StateManager::IsState(ApplicationState state) const { return m_state == state; }
-
+    /// @brief Updates the game loop state based on the queued state change. Handles necessary transitions and logs
+    /// state changes.
     void StateManager::UpdateGameLoopState() {
-        ApplicationState previous_state = m_state;
+        m_previous_state = m_state;
         m_state = m_queued_state;
 
-        // Handle transitions to Playing state
-        if (m_state == ApplicationState::Playing && previous_state == ApplicationState::Stopped) {
-            m_needs_scene_reload = true;
-        }
-
         // Log state transition
-        if (previous_state != m_state) {
-            std::string previous_state_str = (previous_state == ApplicationState::Stopped)   ? "Stopped"
-                                             : (previous_state == ApplicationState::Playing) ? "Playing"
-                                                                                             : "Paused";
+        if (m_previous_state != m_state) {
+            std::string previous_state_str = (m_previous_state == ApplicationState::Stopped)   ? "Stopped"
+                                             : (m_previous_state == ApplicationState::Playing) ? "Playing"
+                                                                                               : "Paused";
             std::string new_state_str = (m_state == ApplicationState::Stopped)   ? "Stopped"
                                         : (m_state == ApplicationState::Playing) ? "Playing"
                                                                                  : "Paused";
 
-            LOG(LoggingType::INFO, "Game state transition: " + previous_state_str + " -> " + new_state_str);
+            LOG(LoggingType::Info, "Game state transition: " + previous_state_str + " -> " + new_state_str);
         }
     }
-
-    bool StateManager::ShouldReloadScene() const { return m_needs_scene_reload; }
 
 } // namespace HBE::Application::Managers

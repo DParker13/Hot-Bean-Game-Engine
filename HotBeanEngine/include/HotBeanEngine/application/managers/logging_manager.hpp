@@ -37,7 +37,7 @@ namespace HBE::Application::Managers {
         std::filesystem::path m_log_directory;
         // Controls the minimum log level that will be logged. This is a global filter for all logging, so listeners
         // will not receive messages below this level.
-        LoggingType m_log_level = LoggingType::ERROR;
+        LoggingType m_log_level = LoggingType::Error;
         bool m_log_to_console = false;
         std::vector<ILogListener *> m_log_listeners;
         std::mutex m_log_mutex;

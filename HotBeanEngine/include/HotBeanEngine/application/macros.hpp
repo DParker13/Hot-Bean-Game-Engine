@@ -36,7 +36,7 @@
 /**
  * @def LOG
  * @brief Macro for logging messages with file, line, and function context.
- * @param type The logging type (e.g., LoggingType::INFO, LoggingType::ERROR).
+ * @param type The logging type (e.g., LoggingType::Info, LoggingType::Error).
  * @param message The message to log.
  * @see HBE::Application::Application::Log()
  */

@@ -20,7 +20,7 @@ namespace HBE::Application::Managers {
      * @param component_name The name of the component
      */
     void ComponentManager::UnregisterComponentID(std::string component_name) {
-        LOG_CORE(LoggingType::DEBUG, "Unregistering Component \"" + component_name + "\"");
+        LOG_CORE(LoggingType::Debug, "Unregistering Component \"" + component_name + "\"");
 
         ComponentID component_id = m_component_name_to_type[component_name];
         m_component_id_to_name.erase(component_id);
@@ -29,7 +29,7 @@ namespace HBE::Application::Managers {
 
         m_registered_components--;
 
-        LOG_CORE(LoggingType::DEBUG, "" + std::to_string(m_registered_components) + " Registered Components");
+        LOG_CORE(LoggingType::Debug, "" + std::to_string(m_registered_components) + " Registered Components");
     }
 
     /**
@@ -42,7 +42,7 @@ namespace HBE::Application::Managers {
     std::string ComponentManager::GetComponentName(ComponentID component_id) {
         if (!IsComponentRegistered(component_id)) {
             auto ex = ComponentNotRegisteredException();
-            LOG_CORE(LoggingType::ERROR, ex.what());
+            LOG_CORE(LoggingType::Error, ex.what());
             throw ex;
         }
 
@@ -59,7 +59,7 @@ namespace HBE::Application::Managers {
     ComponentID ComponentManager::GetComponentID(std::string_view component_name) {
         if (!IsComponentRegistered(std::string(component_name))) {
             auto ex = ComponentNotRegisteredException(component_name);
-            LOG_CORE(LoggingType::ERROR, ex.what());
+            LOG_CORE(LoggingType::Error, ex.what());
             throw ex;
         }
 
@@ -82,7 +82,7 @@ namespace HBE::Application::Managers {
             std::shared_ptr<ISparseSet> sparse_set = m_component_id_to_data[component_id];
             return std::any_cast<IComponent *>(sparse_set->GetElementPtrAsAny(entity));
         } catch (const std::bad_any_cast &) {
-            LOG_CORE(LoggingType::ERROR, "Failed to cast component for EntityID " + std::to_string(entity) +
+            LOG_CORE(LoggingType::Error, "Failed to cast component for EntityID " + std::to_string(entity) +
                                              ", Component ID " + std::to_string(component_id) + ".");
             return nullptr;
         }
@@ -96,14 +96,14 @@ namespace HBE::Application::Managers {
      */
     void ComponentManager::RemoveComponent(EntityID entity, ComponentID component_id) {
         if (!IsComponentRegistered(component_id)) {
-            LOG_CORE(LoggingType::WARNING, "Component ID " + std::to_string(component_id) + " not registered.");
+            LOG_CORE(LoggingType::Warning, "Component ID " + std::to_string(component_id) + " not registered.");
             return;
         }
 
         auto sparse_set = m_component_id_to_data[component_id];
 
         if (!sparse_set->HasElement(entity)) {
-            LOG_CORE(LoggingType::WARNING, "Component not associated with entity");
+            LOG_CORE(LoggingType::Warning, "Component not associated with entity");
             return;
         }
 
@@ -137,13 +137,13 @@ namespace HBE::Application::Managers {
      * @brief Clears all component data by destroying all sparse sets
      */
     void ComponentManager::ClearAllComponents() {
-        LOG_CORE(LoggingType::DEBUG, "Clearing all components.");
+        LOG_CORE(LoggingType::Debug, "Clearing all components.");
 
         m_component_id_to_name.clear();
         m_component_name_to_type.clear();
         m_component_id_to_data.clear();
         m_registered_components = 0;
 
-        LOG_CORE(LoggingType::DEBUG, "All components cleared.");
+        LOG_CORE(LoggingType::Debug, "All components cleared.");
     }
 } // namespace HBE::Application::Managers

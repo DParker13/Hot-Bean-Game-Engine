@@ -25,8 +25,8 @@ namespace HBE::Serializers {
     public:
         YamlEntitySerializer() = default;
 
-        void Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) override;
-        void Deserialize(std::filesystem::path filepath, Core::ISerializable &object) override;
+        bool Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) override;
+        bool Deserialize(std::filesystem::path filepath, Core::ISerializable &object) override;
 
     private:
         void SerializeEntities(YamlWriter &writer, EntityID parent_entity);

@@ -19,8 +19,8 @@ namespace HBE::Core {
     struct ISerializer {
         virtual ~ISerializer() = default;
 
-        virtual void Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) = 0;
-        virtual void Deserialize(std::filesystem::path filepath, Core::ISerializable &object) = 0;
+        virtual bool Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) = 0;
+        virtual bool Deserialize(std::filesystem::path filepath, Core::ISerializable &object) = 0;
         virtual bool FileExists(std::filesystem::path filepath) { return std::filesystem::exists(filepath); }
     };
 } // namespace HBE::Core

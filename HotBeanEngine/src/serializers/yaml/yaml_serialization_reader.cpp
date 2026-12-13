@@ -15,7 +15,7 @@
 namespace HBE::Serializers {
     namespace {
         void LogYamlReadError(std::string_view key, const std::string &type_name, const YAML::Exception &e) {
-            LOG(Core::LoggingType::ERROR,
+            LOG(Core::LoggingType::Error,
                 "YamlReader failed to read key '" + std::string(key) + "' as " + type_name + ": " + e.what());
         }
 
@@ -106,6 +106,11 @@ namespace HBE::Serializers {
         }
     }
 
-    size_t YamlReader::Size() const { return m_node.size(); }
+    size_t YamlReader::Size() const {
+        if (!m_node.IsDefined()) {
+            return 0;
+        }
+        return m_node.size();
+    }
 
 } // namespace HBE::Serializers

@@ -43,10 +43,10 @@ namespace HBE::Core {
             m_startup_project_path = "";
 
 #if GAME_RELEASE_BUILD
-            m_logging_level = LoggingType::ERROR;
+            m_logging_level = LoggingType::Error;
             m_log_to_console = false;
 #else
-            m_logging_level = LoggingType::DEBUG;
+            m_logging_level = LoggingType::Debug;
             m_log_to_console = true;
 #endif
         }
@@ -71,7 +71,7 @@ namespace HBE::Core {
             out.Write("directory", m_log_directory);
             out.WriteComment("Directory where log files will be stored");
             out.WriteEnum("level", m_logging_level);
-            out.WriteComment("DEBUG = 0, INFO, WARNING, ERROR, FATAL = 4");
+            out.WriteComment("Debug = 0, Info, Warning, Error, Fatal = 4");
             out.Write("console", m_log_to_console);
             out.WriteComment("Whether to also log messages to the console (true/false)");
             out.EndSection();

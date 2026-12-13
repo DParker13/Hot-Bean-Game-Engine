@@ -65,7 +65,7 @@ namespace HBE::Systems {
                 }
 
                 if (!text_surface) {
-                    LOG(LoggingType::ERROR, "Couldn't render text: " + std::string(SDL_GetError()));
+                    LOG(LoggingType::Error, "Couldn't render text: " + std::string(SDL_GetError()));
                     return;
                 }
 
@@ -87,7 +87,7 @@ namespace HBE::Systems {
         m_font = TTF_OpenFont(m_font_path.data(), 10);
 
         if (!m_font) {
-            LOG(LoggingType::ERROR, "Couldn't load font: " + std::string(SDL_GetError()));
+            LOG(LoggingType::Error, "Couldn't load font: " + std::string(SDL_GetError()));
         }
         else {
             TTF_SetFontStyle(m_font, TTF_STYLE_NORMAL);

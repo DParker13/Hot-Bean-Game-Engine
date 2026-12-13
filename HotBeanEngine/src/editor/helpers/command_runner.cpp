@@ -14,11 +14,10 @@
 
 #include <cstdio>
 
-#ifdef _WIN32
-    #include <windows.h>
-#endif
-
 namespace HBE::Editor::Managers {
+    /// @brief Escapes a string for use as a double-quoted shell argument.
+    /// @param value The string to escape.
+    /// @return The escaped string.
     std::string EscapeForDoubleQuotedShellArg(std::string value) {
         std::string escaped;
         escaped.reserve(value.size());
@@ -33,12 +32,17 @@ namespace HBE::Editor::Managers {
         return escaped;
     }
 
+    /// @brief Runs an external command with live log output.
+    /// @param working_directory The working directory in which to run the command.
+    /// @param command The command to execute.
+    /// @param phase A descriptive phase name for logging purposes.
+    /// @return The exit code of the command.
     int RunCommandWithLiveOutput(const std::filesystem::path &working_directory, const std::string &command,
                                  const std::string &phase) {
-        const std::string shell_command = "cd \"" + EscapeForDoubleQuotedShellArg(working_directory.string()) +
-                                          "\" && " + command + " 2>&1";
+        const std::string shell_command =
+            "cd \"" + EscapeForDoubleQuotedShellArg(working_directory.string()) + "\" && " + command + " 2>&1";
 
-        LOG(Core::LoggingType::INFO, phase + " started: " + command);
+        LOG(Core::LoggingType::Info, phase + " started: " + command);
 
 #ifdef _WIN32
         FILE *pipe = _popen(shell_command.c_str(), "r");
@@ -46,7 +50,7 @@ namespace HBE::Editor::Managers {
         FILE *pipe = popen(shell_command.c_str(), "r");
 #endif
         if (!pipe) {
-            LOG(Core::LoggingType::ERROR, phase + " failed to start.");
+            LOG(Core::LoggingType::Error, phase + " failed to start.");
             return -1;
         }
 
@@ -60,7 +64,7 @@ namespace HBE::Editor::Managers {
                 line.pop_back();
             }
             if (!line.empty()) {
-                LOG(Core::LoggingType::INFO, phase + ": " + line);
+                LOG(Core::LoggingType::Info, phase + ": " + line);
             }
         }
 
@@ -71,7 +75,7 @@ namespace HBE::Editor::Managers {
 #endif
 
         if (exit_code != 0) {
-            LOG(Core::LoggingType::ERROR, phase + " finished with exit status: " + std::to_string(exit_code));
+            LOG(Core::LoggingType::Error, phase + " finished with exit status: " + std::to_string(exit_code));
         }
 
         return exit_code;

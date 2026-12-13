@@ -56,7 +56,7 @@ namespace HBE::Application::Managers {
         void UnregisterScene(std::string name);
         void SwitchScene(std::shared_ptr<Scene> scene);
         void SwitchScene(std::string name);
-        void SerializeScene();
+        void SerializeScene(std::shared_ptr<Scene> scene);
         void DeserializeAndRegisterScene(std::filesystem::path path);
         void DeserializeSceneEntities(std::shared_ptr<Scene> scene);
     };

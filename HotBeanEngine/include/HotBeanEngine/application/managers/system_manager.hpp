@@ -63,10 +63,10 @@ namespace HBE::Application::Managers {
             static_assert(std::is_base_of_v<SystemBase, T>, "T must inherit from SystemBase");
 
             std::string system_name = std::string(GetSystemName<T>());
-            LOG_CORE(LoggingType::DEBUG, "Creating and registering System \"" + system_name + "\"");
+            LOG_CORE(LoggingType::Debug, "Creating and registering System \"" + system_name + "\"");
 
             if (IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::WARNING, "Registering system more than once! Ignoring...");
+                LOG_CORE(LoggingType::Warning, "Registering system more than once! Ignoring...");
                 return *static_cast<T *>(m_systems[system_name]);
             }
 
@@ -97,10 +97,10 @@ namespace HBE::Application::Managers {
             static_assert(std::is_base_of_v<SystemBase, T>, "T must inherit from SystemBase");
 
             std::string system_name = std::string(GetSystemName<T>());
-            LOG_CORE(LoggingType::DEBUG, "Creating and registering System \"" + system_name + "\"");
+            LOG_CORE(LoggingType::Debug, "Creating and registering System \"" + system_name + "\"");
 
             if (IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::WARNING, "Registering system more than once! Ignoring...");
+                LOG_CORE(LoggingType::Warning, "Registering system more than once! Ignoring...");
                 return *static_cast<T *>(m_systems[system_name]);
             }
 
@@ -128,10 +128,10 @@ namespace HBE::Application::Managers {
         template <typename T>
         void UnregisterSystem() {
             std::string system_name = std::string(GetSystemName<T>());
-            LOG_CORE(LoggingType::DEBUG, "Unregistering System \"" + system_name + "\"");
+            LOG_CORE(LoggingType::Debug, "Unregistering System \"" + system_name + "\"");
 
             if (!IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::WARNING, "System is not registered");
+                LOG_CORE(LoggingType::Warning, "System is not registered");
                 return;
             }
 
@@ -167,13 +167,13 @@ namespace HBE::Application::Managers {
         template <typename T>
         void SetSignature(Signature signature) {
             if (!IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::WARNING, "System is not registered");
+                LOG_CORE(LoggingType::Warning, "System is not registered");
                 return;
             }
 
             std::string system_name = std::string(GetSystemName<T>());
 
-            LOG_CORE(LoggingType::DEBUG, "System \"" + system_name +
+            LOG_CORE(LoggingType::Debug, "System \"" + system_name +
                                              "\" Signature set to"
                                              " \"" +
                                              signature.to_string() + "\"");
@@ -193,7 +193,7 @@ namespace HBE::Application::Managers {
         template <typename T>
         Signature &GetSignature() {
             if (!IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::ERROR, "System is not registered");
+                LOG_CORE(LoggingType::Error, "System is not registered");
                 throw std::runtime_error("System is not registered");
             }
 
@@ -212,7 +212,7 @@ namespace HBE::Application::Managers {
         template <typename T>
         T *GetSystem() {
             if (!IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::WARNING, "System is not registered");
+                LOG_CORE(LoggingType::Warning, "System is not registered");
                 return nullptr;
             }
             else {
@@ -266,13 +266,13 @@ namespace HBE::Application::Managers {
         template <typename T>
         void RemoveSignature() {
             if (!IsSystemRegistered<T>()) {
-                LOG_CORE(LoggingType::WARNING, "System is not registered");
+                LOG_CORE(LoggingType::Warning, "System is not registered");
                 return;
             }
 
             std::string system_name = std::string(GetSystemName<T>());
 
-            LOG_CORE(LoggingType::DEBUG, "System \"" + system_name + "\" Signature removed");
+            LOG_CORE(LoggingType::Debug, "System \"" + system_name + "\" Signature removed");
 
             m_signatures.erase(system_name);
         }
@@ -292,7 +292,7 @@ namespace HBE::Application::Managers {
             static_assert(has_static_get_name<T>::value, "T must have a StaticGetName() function");
 
             if (T::StaticGetName().empty()) {
-                LOG_CORE(LoggingType::WARNING, "System name is empty");
+                LOG_CORE(LoggingType::Warning, "System name is empty");
             }
 
             return T::StaticGetName();

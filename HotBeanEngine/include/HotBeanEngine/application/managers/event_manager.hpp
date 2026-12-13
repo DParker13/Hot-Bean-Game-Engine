@@ -72,7 +72,7 @@ namespace HBE::Application::Managers {
      *   // 1. Subscribe to an event (typically in OnStart or setup)
      *   g_app.GetEventManager().Subscribe<OnEnterEvent>(
      *       [](const OnEnterEvent& evt) {
-     *           LOG(LoggingType::INFO, "Button hovered: " + std::to_string(evt.entity_id));
+     *           LOG(LoggingType::Info, "Button hovered: " + std::to_string(evt.entity_id));
      *       }
      *   );
      *

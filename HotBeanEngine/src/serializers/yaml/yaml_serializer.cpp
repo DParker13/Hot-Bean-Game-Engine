@@ -16,8 +16,11 @@
 namespace HBE::Serializers {
     using namespace Core;
 
-    void YamlSerializer::Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append) {
-        assert(!filepath.empty() && "Current filepath is empty.");
+    bool YamlSerializer::Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append) {
+        if (filepath.empty()) {
+            LOG(Core::LoggingType::Error, "Failed to serialize YAML object: filepath is empty.");
+            return false;
+        }
 
         try {
             YAML::Emitter out;
@@ -28,18 +31,26 @@ namespace HBE::Serializers {
             object.Serialize(writer);
             out << YAML::EndMap;
 
-            writer.WriteToFile(filepath, append ? ISerializationWriter::FileWriteMode::Append
-                                                : ISerializationWriter::FileWriteMode::Overwrite);
+            if (!out.good() || !writer.WriteToFile(filepath, append ? ISerializationWriter::FileWriteMode::Append
+                                                                    : ISerializationWriter::FileWriteMode::Overwrite)) {
+                LOG(Core::LoggingType::Error, "Failed to write YAML file: " + filepath.string());
+                return false;
+            }
+            return true;
         } catch (const std::exception &e) {
-            LOG(Core::LoggingType::ERROR,
+            LOG(Core::LoggingType::Error,
                 "Failed to serialize YAML object: " + filepath.string() + " with error: " + e.what());
         } catch (...) {
-            LOG(Core::LoggingType::ERROR, "Failed to serialize YAML object: " + filepath.string());
+            LOG(Core::LoggingType::Error, "Failed to serialize YAML object: " + filepath.string());
         }
+        return false;
     }
 
-    void YamlSerializer::Deserialize(std::filesystem::path filepath, Core::ISerializable &object) {
-        assert(!filepath.empty() && "Current filepath is empty.");
+    bool YamlSerializer::Deserialize(std::filesystem::path filepath, Core::ISerializable &object) {
+        if (filepath.empty()) {
+            LOG(Core::LoggingType::Error, "Failed to deserialize YAML object: filepath is empty.");
+            return false;
+        }
 
         try {
             // Parse the YAML data
@@ -48,11 +59,13 @@ namespace HBE::Serializers {
 
             // Deserialize the object data into the provided object
             object.Deserialize(reader);
+            return true;
         } catch (const std::exception &e) {
-            LOG(Core::LoggingType::ERROR,
+            LOG(Core::LoggingType::Error,
                 "Failed to deserialize YAML object: " + filepath.string() + " with error: " + e.what());
         } catch (...) {
-            LOG(Core::LoggingType::ERROR, "Failed to deserialize YAML object: " + filepath.string());
+            LOG(Core::LoggingType::Error, "Failed to deserialize YAML object: " + filepath.string());
         }
+        return false;
     }
 } // namespace HBE::Serializers

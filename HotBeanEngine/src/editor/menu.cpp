@@ -31,20 +31,11 @@ namespace HBE::Editor {
                 ImGui::EndMenu();
             }
             if (ImGui::BeginMenu("Project")) {
-                if (ImGui::MenuItem("Build", nullptr, false, !m_build_manager->IsBuildInProgress())) {
+                bool can_build = !m_build_manager->IsBuildInProgress() &&
+                                 g_app.GetAppStateManager().IsState(Application::Managers::ApplicationState::Stopped);
+
+                if (ImGui::MenuItem("Build", nullptr, false, can_build)) {
                     m_build_manager->BuildProject();
-                }
-                ImGui::EndMenu();
-            }
-            if (ImGui::BeginMenu("Scene")) {
-                if (ImGui::MenuItem("New Scene")) {
-                    // g_app.NewScene();
-                }
-                if (ImGui::MenuItem("Save Scene")) {
-                    g_app.GetSceneManager().SerializeScene();
-                }
-                if (ImGui::MenuItem("Load Scene")) {
-                    // g_app.LoadScene();
                 }
                 ImGui::EndMenu();
             }

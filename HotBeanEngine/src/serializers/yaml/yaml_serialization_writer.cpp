@@ -14,7 +14,7 @@
 #include <HotBeanEngine/serializers/yaml/yaml_serialization_writer.hpp>
 
 namespace HBE::Serializers {
-    void YamlWriter::WriteToFile(const std::filesystem::path &filepath,
+    bool YamlWriter::WriteToFile(const std::filesystem::path &filepath,
                                  Core::ISerializationWriter::FileWriteMode mode) const {
         const bool append = mode == Core::ISerializationWriter::FileWriteMode::Append;
         const bool has_existing_content =
@@ -24,12 +24,14 @@ namespace HBE::Serializers {
 
         std::ofstream file{filepath, open_mode};
         if (!file) {
-            return;
+            return false;
         }
         if (has_existing_content) {
             file << '\n';
         }
         file << m_out.c_str();
+        file.flush();
+        return file.good();
     }
 
     void YamlWriter::Write(const std::string &key, bool value) { m_out << YAML::Key << key << YAML::Value << value; }

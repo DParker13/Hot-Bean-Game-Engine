@@ -41,7 +41,7 @@ namespace HBE::Application {
 
 #if !GAME_RELEASE_BUILD
         if (config_load_result != 0) {
-            LOG_CORE(LoggingType::WARNING, "Failed to load config file, using defaults.");
+            LOG_CORE(LoggingType::Warning, "Failed to load config file, using defaults.");
         }
 #endif
 
@@ -61,17 +61,17 @@ namespace HBE::Application {
         // The game module should be in the same location as the executable.
         if (GetModuleManager().LoadModule("./game_module")) {
             auto &scene_manager = GetSceneManager();
-            scene_manager.RegisterAllScenesInDirectory("./assets/scenes");
+            scene_manager.RegisterAllScenesInDirectory("./scenes");
 
             if (!scene_manager.m_scenes.empty()) {
                 scene_manager.LoadScene(scene_manager.m_scenes.begin()->second);
             }
             else {
-                LOG_CORE(LoggingType::WARNING, "No scenes registered in the directory.");
+                LOG_CORE(LoggingType::Warning, "No scenes registered in the directory.");
             }
         }
         else {
-            LOG_CORE(LoggingType::ERROR, "Failed to load game module.");
+            LOG_CORE(LoggingType::Error, "Failed to load game module.");
         }
 #else
         m_editor_gui->OnApplicationReady();
@@ -117,12 +117,12 @@ namespace HBE::Application {
 
             // Check if window creation was successful
             if (m_window == nullptr) {
-                LOG_CORE(LoggingType::FATAL, std::string("Window could not be created! SDL_Error: ") + SDL_GetError());
+                LOG_CORE(LoggingType::Fatal, std::string("Window could not be created! SDL_Error: ") + SDL_GetError());
                 exit(-1);
             }
 
             if (m_renderer == nullptr) {
-                LOG_CORE(LoggingType::FATAL,
+                LOG_CORE(LoggingType::Fatal,
                          std::string("Renderer could not be created! SDL_Error: ") + SDL_GetError());
                 SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to create renderer", m_window);
                 exit(-1);
@@ -160,7 +160,7 @@ namespace HBE::Application {
     void Application::InitSDL() {
         // Initialize SDL
         if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
-            LOG_CORE(LoggingType::FATAL, std::string("SDL could not initialize! SDL_Error: ") + SDL_GetError());
+            LOG_CORE(LoggingType::Fatal, std::string("SDL could not initialize! SDL_Error: ") + SDL_GetError());
             exit(-1);
         }
     }
@@ -168,7 +168,7 @@ namespace HBE::Application {
     void Application::InitSDLTTF() {
         // Initialize TTF
         if (!TTF_Init()) {
-            LOG_CORE(LoggingType::FATAL, std::string("TTF could not be initialized! SDL_Error: ") + SDL_GetError());
+            LOG_CORE(LoggingType::Fatal, std::string("TTF could not be initialized! SDL_Error: ") + SDL_GetError());
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to initialize SDL TTF", m_window);
             exit(-1);
         }
@@ -178,7 +178,7 @@ namespace HBE::Application {
     // void Application::InitSDLImage() {
     //     // Initialize Image
     //     if (!IMG_Init()) {
-    //         LOG_CORE(LoggingType::FATAL, std::string("Image could not be initialized! SDL_Error: ") +
+    //         LOG_CORE(LoggingType::Fatal, std::string("Image could not be initialized! SDL_Error: ") +
     //         SDL_GetError()); SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to initialize SDL
     //         Image", m_window); exit(-1);
     //     }
@@ -186,23 +186,25 @@ namespace HBE::Application {
 
     void Application::InitSDLMixer() {
         if (!MIX_Init()) {
-            LOG_CORE(LoggingType::FATAL,
+            LOG_CORE(LoggingType::Fatal,
                      std::string("Audio mixer could not be initialized! SDL_Error: ") + SDL_GetError());
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Failed to initialize SDL Mixer", m_window);
             exit(-1);
         }
         // else if(MIX_OpenAudio(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 1024) == -1) {
-        //     LOG_CORE(LoggingType::FATAL, std::string("Audio device could not be opened! SDL_Error: ") +
+        //     LOG_CORE(LoggingType::Fatal, std::string("Audio device could not be opened! SDL_Error: ") +
         //     SDL_GetError()); SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "SDL Mixer Error", "Failed to open audio
         //     device", m_window); exit(-1);
         // }
     }
 
+    /// @brief Registers component listeners with the ECS manager.
     void Application::RegisterComponentListeners() {
         GetECSManager().RegisterComponentListener(&GetRenderManager());
         GetECSManager().RegisterComponentListener(&GetTransformManager());
     }
 
+    /// @brief Initializes the editor GUI for the application.
     void Application::InitEditor() {
 #if GAME_RELEASE_BUILD
         m_editor_gui = std::make_unique<Editor::NoopEditorGUI>();
@@ -213,6 +215,8 @@ namespace HBE::Application {
 #endif
     }
 
+    /// @brief Gets the singleton instance of the application.
+    /// @return A reference to the application instance.
     Application &Application::GetInstance() {
         if (!s_instance) {
             std::cout << "Application::GetInstance() was called before the application was instantiated properly!"
@@ -222,7 +226,12 @@ namespace HBE::Application {
         return *s_instance;
     }
 
-    // -- Getters and Setters -- //
+    /// @brief Logs a message using the application's logging manager.
+    /// @param type The logging type (e.g., Info, Warning, Error, Fatal).
+    /// @param message The message to log.
+    /// @param file The source file where the log was generated.
+    /// @param line The line number in the source file.
+    /// @param function The function name where the log was generated.
     void Application::Log(LoggingType type, std::string_view message, const char *file, int line,
                           const char *function) {
         if (m_logging_manager) {
@@ -233,16 +242,22 @@ namespace HBE::Application {
         }
     }
 
+    /// @brief Sets the logging level for the application.
+    /// @param level The logging level to set.
     void Application::SetLoggingLevel(LoggingType level) {
         g_config.SetLoggingLevel(level);
         GetLoggingManager().SetLoggingLevel(level);
     }
 
+    /// @brief Sets the directory where log files will be stored.
+    /// @param log_directory The path to the log directory.
     void Application::SetLogDirectory(std::filesystem::path log_directory) {
         g_config.SetLogDirectory(log_directory);
         GetLoggingManager().SetLogDirectory(log_directory);
     }
 
+    /// @brief Loads the application configuration from the config file.
+    /// @return 0 if the configuration was successfully loaded, -1 otherwise.
     int Application::LoadConfig() {
         try {
             std::shared_ptr<ISerializer> serializer = GetSerializationManager().GetSerializer("BasicSerializer");
@@ -258,6 +273,8 @@ namespace HBE::Application {
         }
     }
 
+    /// @brief Starts the main application loop.
+    /// @details This method handles the main game loop, including event processing, scene management, and rendering.
     void Application::Start() {
         // If using NoopEditorGUI, automatically start in Playing state
         if (m_is_release_build) {
@@ -267,10 +284,26 @@ namespace HBE::Application {
         while (!m_quit) {
             GetStateManager().UpdateGameLoopState();
 
-            if (GetStateManager().IsState(ApplicationState::Playing) && GetStateManager().ShouldReloadScene()) {
+            // Check if the application has just transitioned from Playing to Stopped state
+            if (GetStateManager().IsState(ApplicationState::Stopped) &&
+                GetStateManager().GetPreviousState() == ApplicationState::Playing) {
                 std::shared_ptr<Scene> current_scene = GetSceneManager().GetCurrentScene();
                 if (!current_scene) {
-                    LOG(LoggingType::WARNING, "No current scene to reload.");
+                    LOG(LoggingType::Warning, "No current scene to reload.");
+                }
+                else {
+                    // Clear the current scene pointer so LoadScene performs a full reload
+                    GetSceneManager().UnloadScene();
+                    GetSceneManager().LoadScene(current_scene);
+                }
+            }
+
+            // Check if the application has just transitioned from Stopped to Playing state
+            if (GetStateManager().IsState(ApplicationState::Playing) &&
+                GetStateManager().GetPreviousState() == ApplicationState::Stopped) {
+                std::shared_ptr<Scene> current_scene = GetSceneManager().GetCurrentScene();
+                if (!current_scene) {
+                    LOG(LoggingType::Warning, "No current scene to reload.");
                 }
                 else {
                     // Clear the current scene pointer so LoadScene performs a full reload
@@ -278,7 +311,6 @@ namespace HBE::Application {
                     GetSceneManager().LoadScene(current_scene);
                 }
 
-                GetStateManager().ClearReloadFlag();
                 OnStart();
             }
 

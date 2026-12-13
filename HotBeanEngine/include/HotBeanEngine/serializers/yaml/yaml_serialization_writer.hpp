@@ -31,7 +31,7 @@ namespace HBE::Serializers {
             return *this;
         }
 
-        void WriteToFile(const std::filesystem::path &filepath,
+        bool WriteToFile(const std::filesystem::path &filepath,
                          Core::ISerializationWriter::FileWriteMode mode =
                              Core::ISerializationWriter::FileWriteMode::Overwrite) const override;
 

@@ -19,11 +19,11 @@ namespace HBE::Application::Managers {
      */
     EntityManager::EntityManager(std::shared_ptr<LoggingManager> logging_manager) : m_logging_manager(logging_manager) {
 
-        LOG_CORE(LoggingType::DEBUG, "Initializing EntityManager");
+        LOG_CORE(LoggingType::Debug, "Initializing EntityManager");
 
         InitializeEntities();
 
-        LOG_CORE(LoggingType::INFO,
+        LOG_CORE(LoggingType::Info,
                  "Initialized " + std::to_string(m_available_entities.size()) + " Entities (starting at 0)");
     }
 
@@ -58,7 +58,7 @@ namespace HBE::Application::Managers {
      */
     EntityID EntityManager::CreateEntity() {
         if (m_living_entity_count >= MAX_ENTITIES) {
-            LOG_CORE(LoggingType::WARNING, "Maximum number of entities reached.");
+            LOG_CORE(LoggingType::Warning, "Maximum number of entities reached.");
             return MAX_ENTITIES;
         }
 
@@ -66,14 +66,14 @@ namespace HBE::Application::Managers {
         EntityID id = m_available_entities.front();
         m_alive_entities[id] = true;
 
-        LOG_CORE(LoggingType::DEBUG, "Creating EntityID \"" + std::to_string(id) + "\"");
+        LOG_CORE(LoggingType::Debug, "Creating EntityID \"" + std::to_string(id) + "\"");
 
         m_available_entities.pop();
         m_living_entity_count++;
 
-        LOG_CORE(LoggingType::DEBUG, "Entity \"" + std::to_string(id) + "\" created.");
-        LOG_CORE(LoggingType::DEBUG, "Living Entities: " + std::to_string(m_living_entity_count));
-        LOG_CORE(LoggingType::DEBUG, "Available Entities: " + std::to_string(m_available_entities.size() - 1));
+        LOG_CORE(LoggingType::Debug, "Entity \"" + std::to_string(id) + "\" created.");
+        LOG_CORE(LoggingType::Debug, "Living Entities: " + std::to_string(m_living_entity_count));
+        LOG_CORE(LoggingType::Debug, "Available Entities: " + std::to_string(m_available_entities.size() - 1));
 
         return id;
     }
@@ -86,7 +86,7 @@ namespace HBE::Application::Managers {
      */
     void EntityManager::DestroyEntity(EntityID entity) {
         if (entity < 0 || entity >= MAX_ENTITIES) {
-            LOG_CORE(LoggingType::ERROR, "Entity out of range.");
+            LOG_CORE(LoggingType::Error, "Entity out of range.");
             return;
         }
 
@@ -94,7 +94,7 @@ namespace HBE::Application::Managers {
         if (!m_alive_entities[entity])
             return;
 
-        LOG_CORE(LoggingType::DEBUG, "Destroying EntityID \"" + std::to_string(entity) + "\"");
+        LOG_CORE(LoggingType::Debug, "Destroying EntityID \"" + std::to_string(entity) + "\"");
 
         // Invalidate the destroyed entity's signature
         m_signatures[entity].reset();
@@ -104,20 +104,20 @@ namespace HBE::Application::Managers {
         m_alive_entities[entity] = false;
         m_living_entity_count--;
 
-        LOG_CORE(LoggingType::INFO, "Entity \"" + std::to_string(entity) + "\" destroyed.");
-        LOG_CORE(LoggingType::DEBUG, "Living Entities: " + std::to_string(m_living_entity_count));
-        LOG_CORE(LoggingType::DEBUG, "Available Entities: " + std::to_string(m_available_entities.size()));
+        LOG_CORE(LoggingType::Info, "Entity \"" + std::to_string(entity) + "\" destroyed.");
+        LOG_CORE(LoggingType::Debug, "Living Entities: " + std::to_string(m_living_entity_count));
+        LOG_CORE(LoggingType::Debug, "Available Entities: " + std::to_string(m_available_entities.size()));
     }
 
     void EntityManager::DestroyAllEntities() {
-        LOG_CORE(LoggingType::DEBUG, "Destroying all entities.");
+        LOG_CORE(LoggingType::Debug, "Destroying all entities.");
 
         // Re-initialize the entity queue
         InitializeEntities();
 
-        LOG_CORE(LoggingType::INFO, "All entities destroyed.");
-        LOG_CORE(LoggingType::DEBUG, "Living Entities: " + std::to_string(m_living_entity_count));
-        LOG_CORE(LoggingType::DEBUG, "Available Entities: " + std::to_string(m_available_entities.size()));
+        LOG_CORE(LoggingType::Info, "All entities destroyed.");
+        LOG_CORE(LoggingType::Debug, "Living Entities: " + std::to_string(m_living_entity_count));
+        LOG_CORE(LoggingType::Debug, "Available Entities: " + std::to_string(m_available_entities.size()));
     }
 
     /**
@@ -132,14 +132,14 @@ namespace HBE::Application::Managers {
     Signature EntityManager::SetSignature(EntityID entity, ComponentID component_id, bool value) {
         if (entity < 0 || entity >= MAX_ENTITIES) {
             std::out_of_range ex = std::out_of_range("Entity out of range.");
-            LOG_CORE(LoggingType::ERROR, ex.what());
+            LOG_CORE(LoggingType::Error, ex.what());
             throw ex;
         }
 
         // Set the signature for the given entity
         m_signatures[entity].set(component_id, value);
 
-        LOG_CORE(LoggingType::DEBUG, "Entity \"" + std::to_string(entity) +
+        LOG_CORE(LoggingType::Debug, "Entity \"" + std::to_string(entity) +
                                          "\""
                                          " signature set \"" +
                                          m_signatures[entity].to_string() + "\"");
@@ -157,7 +157,7 @@ namespace HBE::Application::Managers {
     const Signature &EntityManager::GetSignature(EntityID entity) const {
         if (entity < 0 || entity >= MAX_ENTITIES) {
             std::out_of_range ex = std::out_of_range("Entity out of range.");
-            LOG_CORE(LoggingType::ERROR, ex.what());
+            LOG_CORE(LoggingType::Error, ex.what());
             throw ex;
         }
 

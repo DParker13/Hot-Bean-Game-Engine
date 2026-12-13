@@ -12,5 +12,5 @@
 
 namespace HBE::Core {
     /// @brief Used for setting the logging level.
-    enum class LoggingType { DEBUG, INFO, WARNING, ERROR, FATAL };
+    enum class LoggingType { Debug, Info, Warning, Error, Fatal };
 } // namespace HBE::Core

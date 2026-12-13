@@ -75,6 +75,10 @@ Next Version?
 
 
 Ideas/Concerns:
+- Should I add the ability to have multiple scenes loaded? I could just call them 'groups'.
+It could just be an easy way to load/unload large chunks of related entities. Otherwise, if one scene
+is only able to be loaded at a time, there is no way to have a smooth transition between scenes without deleting
+all entities and "resuming" their states.
 - Should components have functionality tied to them, or should helper classes be used?
 - Add ability to create archetype with any number of default components instead of needing all at once. Any "missing" components will be added with default values
 - When this is created, OnEntityAdded is called for each system and the defaults are used instead. Check if there are issues with this approach with transforms.

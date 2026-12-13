@@ -68,9 +68,9 @@ namespace HBE::Editor {
             // Logging level filter dropdown
             ImGui::Text("Min Level:");
             ImGui::SameLine();
-            const char *logLevelNames[] = {"DEBUG", "INFO", "WARNING", "ERROR", "FATAL"};
+            const char *logLevelNames[] = {"Debug", "Info", "Warning", "Error", "Fatal"};
             int currentLevel = static_cast<int>(m_logging_level_filter);
-            ImGui::SetNextItemWidth(ImGui::CalcTextSize("WARNING").x + ImGui::GetStyle().FramePadding.x * 8);
+            ImGui::SetNextItemWidth(ImGui::CalcTextSize("Warning").x + ImGui::GetStyle().FramePadding.x * 8);
             if (ImGui::Combo("##LoggingLevel", &currentLevel, logLevelNames, IM_ARRAYSIZE(logLevelNames))) {
                 m_logging_level_filter = static_cast<LoggingType>(currentLevel);
             }

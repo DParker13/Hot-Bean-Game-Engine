@@ -28,7 +28,7 @@ namespace HBE::Application::Managers {
     void SystemManager::EntityDestroyed(EntityID entity) {
         int erased_entities = 0;
 
-        LOG_CORE(LoggingType::DEBUG, "Destroying EntityID \"" + std::to_string(entity) + "\"");
+        LOG_CORE(LoggingType::Debug, "Destroying EntityID \"" + std::to_string(entity) + "\"");
 
         // Erase a destroyed entity from all system lists
         // m_entities is a set so no check needed
@@ -36,7 +36,7 @@ namespace HBE::Application::Managers {
             erased_entities += static_cast<int>(system->m_entities.erase(entity));
         }
 
-        LOG_CORE(LoggingType::DEBUG, "Erased EntityID \"" + std::to_string(entity) + "\" from " +
+        LOG_CORE(LoggingType::Debug, "Erased EntityID \"" + std::to_string(entity) + "\" from " +
                                          std::to_string(erased_entities) + " Systems");
     }
 
@@ -74,12 +74,12 @@ namespace HBE::Application::Managers {
         }
 
         if (entity_added_to_systems > 0) {
-            LOG_CORE(LoggingType::DEBUG, "Added EntityID \"" + std::to_string(entity) + "\" to " +
+            LOG_CORE(LoggingType::Debug, "Added EntityID \"" + std::to_string(entity) + "\" to " +
                                              std::to_string(entity_added_to_systems) + " Systems");
         }
 
         if (entity_removed_from_systems > 0) {
-            LOG_CORE(LoggingType::DEBUG, "Removed EntityID \"" + std::to_string(entity) + "\" from " +
+            LOG_CORE(LoggingType::Debug, "Removed EntityID \"" + std::to_string(entity) + "\" from " +
                                              std::to_string(entity_removed_from_systems) + " Systems");
         }
     }
@@ -118,10 +118,10 @@ namespace HBE::Application::Managers {
 
     void SystemManager::IterateSystems(SDL_Event &event, GameLoopState state) {
 
-        if (m_logging_manager->GetLoggingLevel() == LoggingType::DEBUG) {
+        if (m_logging_manager->GetLoggingLevel() == LoggingType::Debug) {
             switch (state) {
             case GameLoopState::OnWindowResize:
-                LOG_CORE(LoggingType::DEBUG, "OnWindowResize called");
+                LOG_CORE(LoggingType::Debug, "OnWindowResize called");
                 break;
             default:
                 break;
@@ -141,10 +141,10 @@ namespace HBE::Application::Managers {
             }
         }
 
-        if (m_logging_manager->GetLoggingLevel() == LoggingType::DEBUG) {
+        if (m_logging_manager->GetLoggingLevel() == LoggingType::Debug) {
             switch (state) {
             case GameLoopState::OnWindowResize:
-                LOG_CORE(LoggingType::DEBUG, "OnWindowResize finished");
+                LOG_CORE(LoggingType::Debug, "OnWindowResize finished");
                 break;
             default:
                 break;
@@ -158,11 +158,11 @@ namespace HBE::Application::Managers {
         }
 
         if (!IsSystemRegistered(system)) {
-            LOG_CORE(LoggingType::WARNING, "System is not registered");
+            LOG_CORE(LoggingType::Warning, "System is not registered");
             return;
         }
 
-        LOG_CORE(LoggingType::DEBUG, "Unregistering System \"" + std::string(system->GetName()) + "\"");
+        LOG_CORE(LoggingType::Debug, "Unregistering System \"" + std::string(system->GetName()) + "\"");
         RemoveSignature(system);
         m_systems_ordered.erase(
             std::remove(m_systems_ordered.begin(), m_systems_ordered.end(), m_systems[std::string(system->GetName())]),
@@ -184,11 +184,11 @@ namespace HBE::Application::Managers {
         }
 
         if (!IsSystemRegistered(system)) {
-            LOG_CORE(LoggingType::WARNING, "System is not registered");
+            LOG_CORE(LoggingType::Warning, "System is not registered");
             return;
         }
 
-        LOG_CORE(LoggingType::DEBUG, "System \"" + std::string(system->GetName()) + "\" Signature removed");
+        LOG_CORE(LoggingType::Debug, "System \"" + std::string(system->GetName()) + "\" Signature removed");
 
         m_signatures.erase(std::string(system->GetName()));
     }
@@ -205,18 +205,18 @@ namespace HBE::Application::Managers {
 
     void SystemManager::SetSignature(SystemBase *system, Signature signature) {
         if (!system) {
-            LOG_CORE(LoggingType::WARNING, "System pointer is null");
+            LOG_CORE(LoggingType::Warning, "System pointer is null");
             return;
         }
 
         if (!IsSystemRegistered(system)) {
-            LOG_CORE(LoggingType::WARNING, "System is not registered");
+            LOG_CORE(LoggingType::Warning, "System is not registered");
             return;
         }
 
         std::string system_name = std::string(system->GetName());
 
-        LOG_CORE(LoggingType::DEBUG, "System \"" + system_name +
+        LOG_CORE(LoggingType::Debug, "System \"" + system_name +
                                          "\" Signature set to"
                                          " \"" +
                                          signature.to_string() + "\"");

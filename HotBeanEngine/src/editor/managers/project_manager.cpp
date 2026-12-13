@@ -21,23 +21,18 @@
 #include "project_manager.hpp"
 
 namespace HBE::Editor::Managers {
-    namespace {
-        constexpr SDL_DialogFileFilter kProjectFileFilters[] = {
-            {"Project Files", "yaml;yml"},
-            {"All Files", "*"},
-        };
+    using namespace Core;
 
+    namespace {
         constexpr SDL_DialogFileFilter kSourceFileFilters[] = {{"Source Files", "cpp;cc;cxx;c;h;hpp;hh;hxx"}};
     } // namespace
-
-    using namespace Core;
 
     /**
      * @brief Create a new project at the specified path. This is called after the user selects a path in the new
      * project dialog.
      */
     void ProjectManager::CreateNewProject(const Project &project) {
-        LOG(LoggingType::INFO, "Creating new project at path: " + (project.m_directory / project.m_file_name).string());
+        LOG(LoggingType::Info, "Creating new project at path: " + (project.m_directory / project.m_file_name).string());
         m_project = project;
 
         SetupProjectDirectories();
@@ -48,12 +43,10 @@ namespace HBE::Editor::Managers {
         SaveConfig();
     }
 
-    /**
-     * @brief Set up the standard project directory structure under the main project path. This includes creating an
-     * "assets" directory with subdirectories for fonts, music, and sprites.
-     */
+    /// @brief Set up the standard project directory structure under the main project path. This includes creating an
+    /// "assets" directory with subdirectories for fonts, music, and sprites.
     void ProjectManager::SetupProjectDirectories() {
-        LOG(LoggingType::DEBUG, "Setting up project directories under: " + m_project.m_directory.string());
+        LOG(LoggingType::Debug, "Setting up project directories under: " + m_project.m_directory.string());
         std::filesystem::create_directories(m_project.m_directory / "assets" / "fonts");
         std::filesystem::create_directories(m_project.m_directory / "assets" / "music");
         std::filesystem::create_directories(m_project.m_directory / "assets" / "sprites");
@@ -65,19 +58,19 @@ namespace HBE::Editor::Managers {
             LoadProject(m_project.m_directory / m_project.m_file_name);
         }
         else {
-            LOG(LoggingType::ERROR, "Failed to load project from existing instance");
+            LOG(LoggingType::Error, "Failed to load project from existing instance");
         }
     }
 
     /// @brief Load a project from the specified file path.
     /// @param path The file path of the project to load.
     void ProjectManager::LoadProject(std::filesystem::path const &path) {
-        LOG(LoggingType::DEBUG, "Loading project: " + path.string());
+        LOG(LoggingType::Debug, "Loading project: " + path.string());
         try {
             std::shared_ptr<Core::ISerializer> serializer =
                 g_app.GetSerializationManager().GetSerializer("BasicSerializer");
             serializer->Deserialize(path, m_project);
-            m_project.m_file_name = path.filename();
+            m_project.m_file_name = path.filename().string();
 
             // Unload any previously loaded game module and load the new project's module (if declared)
             auto &module_manager = g_app.GetModuleManager();
@@ -85,7 +78,7 @@ namespace HBE::Editor::Managers {
             if (!m_project.m_module.empty() || !m_project.m_sources.empty()) {
                 // Compile the module from the project's listed sources (no-op when up to date)
                 if (!ModuleBuilder::BuildModule(m_project)) {
-                    LOG(LoggingType::ERROR, "Game module build failed for project: " + m_project.m_name);
+                    LOG(LoggingType::Error, "Game module build failed for project: " + m_project.m_name);
                 }
 
                 std::filesystem::path module_path =
@@ -95,7 +88,7 @@ namespace HBE::Editor::Managers {
                 }
 
                 if (!module_manager.LoadModule(module_path)) {
-                    LOG(LoggingType::ERROR, "Failed to load game module for project: " + m_project.m_name);
+                    LOG(LoggingType::Error, "Failed to load game module for project: " + m_project.m_name);
                 }
             }
 
@@ -106,10 +99,10 @@ namespace HBE::Editor::Managers {
             g_config.SetStartupProjectPath(path);
             SaveConfig();
 
-            LOG(LoggingType::INFO,
+            LOG(LoggingType::Info,
                 "Successfully loaded project: " + m_project.m_name + "(" + m_project.m_directory.string() + ")");
         } catch (YAML::Exception &) {
-            LOG(LoggingType::ERROR,
+            LOG(LoggingType::Error,
                 "Failed to load project: " + m_project.m_name + "(" + m_project.m_directory.string() + ")");
         }
     }
@@ -132,24 +125,24 @@ namespace HBE::Editor::Managers {
         ShowFileDialog(
             g_app.GetWindow(), kSourceFileFilters, static_cast<int>(std::size(kSourceFileFilters)),
             [this](std::string_view path) {
-                           const std::filesystem::path file(path);
-                           const auto ext = file.extension();
-                           static const std::set<std::filesystem::path> kValidExtensions = {
-                               ".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".hh", ".hxx"};
-                           const bool valid_ext = kValidExtensions.contains(ext);
+                const std::filesystem::path file(path);
+                const auto ext = file.extension();
+                static const std::set<std::filesystem::path> kValidExtensions = {".cpp", ".cc",  ".cxx", ".c",
+                                                                                 ".h",   ".hpp", ".hh",  ".hxx"};
+                const bool valid_ext = kValidExtensions.contains(ext);
 
-                           if (!valid_ext || !std::filesystem::is_regular_file(file)) {
-                               LOG(LoggingType::WARNING, "Source file is invalid: " + std::string(path));
-                               return;
-                           }
-                           if (std::find(m_project.m_sources.begin(), m_project.m_sources.end(), file) !=
-                               m_project.m_sources.end()) {
-                               return;
-                           }
+                if (!valid_ext || !std::filesystem::is_regular_file(file)) {
+                    LOG(LoggingType::Warning, "Source file is invalid: " + std::string(path));
+                    return;
+                }
+                if (std::find(m_project.m_sources.begin(), m_project.m_sources.end(), file) !=
+                    m_project.m_sources.end()) {
+                    return;
+                }
 
-                           m_project.m_sources.push_back(file);
-                           SaveProject();
-                       },
+                m_project.m_sources.push_back(file);
+                SaveProject();
+            },
             start_directory.string());
     }
 

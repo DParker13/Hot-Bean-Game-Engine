@@ -268,7 +268,7 @@ namespace HBE::Application::Managers {
         void SetSignature(IArchetype *archetype) {
             try {
                 if (!IsSystemRegistered<S>()) {
-                    LOG_CORE(LoggingType::WARNING, "System is not registered");
+                    LOG_CORE(LoggingType::Warning, "System is not registered");
                     return;
                 }
 
@@ -281,7 +281,7 @@ namespace HBE::Application::Managers {
 
                 m_system_manager->SetSignature<S>(signature);
             } catch (std::runtime_error &e) {
-                LOG_CORE(LoggingType::ERROR, "Runtime error: Failed to set System signature");
+                LOG_CORE(LoggingType::Error, "Runtime error: Failed to set System signature");
             }
         }
 
@@ -298,7 +298,7 @@ namespace HBE::Application::Managers {
 
                 m_system_manager->SetSignature<S>(signature);
             } catch (std::runtime_error &) {
-                LOG_CORE(LoggingType::ERROR, "Runtime error: Failed to set System signature");
+                LOG_CORE(LoggingType::Error, "Runtime error: Failed to set System signature");
             }
         }
 

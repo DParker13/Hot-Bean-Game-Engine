@@ -46,7 +46,7 @@ namespace HBE::Application::Managers {
             return std::shared_ptr<Core::ISerializer>(it->second.get(), [](Core::ISerializer *) {});
         }
         else {
-            LOG(LoggingType::ERROR, "Serializer not found: " + std::string(name));
+            LOG(LoggingType::Error, "Serializer not found: " + std::string(name));
             return nullptr;
         }
     }

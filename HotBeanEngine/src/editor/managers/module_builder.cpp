@@ -71,7 +71,7 @@ namespace HBE::Editor::Managers {
             out << "    \"" << output_directory.generic_string() << "\"\n";
             for (const auto &source : sources) {
                 if (!std::filesystem::exists(source)) {
-                    LOG(LoggingType::WARNING, "Source file does not exist: " + source.string());
+                    LOG(LoggingType::Warning, "Source file does not exist: " + source.string());
                     continue;
                 }
                 out << "    \"" << source.generic_string() << "\"\n";
@@ -106,7 +106,7 @@ namespace HBE::Editor::Managers {
 
         const std::string sdk_file = HBE_MODULE_SDK_FILE;
         if (sdk_file.empty() || !std::filesystem::exists(sdk_file)) {
-            LOG(LoggingType::ERROR, "Module SDK file not found, cannot build game module: " + sdk_file);
+            LOG(LoggingType::Error, "Module SDK file not found, cannot build game module: " + sdk_file);
             return false;
         }
 
@@ -116,7 +116,7 @@ namespace HBE::Editor::Managers {
         for (const auto &source : project.m_sources) {
             std::filesystem::path resolved = ResolveAgainst(project.m_directory, source);
             if (!std::filesystem::exists(resolved) || !std::filesystem::is_regular_file(resolved)) {
-                LOG(LoggingType::WARNING, "Skipping missing module source: " + resolved.string());
+                LOG(LoggingType::Warning, "Skipping missing module source: " + resolved.string());
                 continue;
             }
 
@@ -124,7 +124,7 @@ namespace HBE::Editor::Managers {
         }
 
         if (sources.empty()) {
-            LOG(LoggingType::ERROR, "No valid module sources found for project: " + project.m_name);
+            LOG(LoggingType::Error, "No valid module sources found for project: " + project.m_name);
             return false;
         }
 
@@ -155,7 +155,7 @@ namespace HBE::Editor::Managers {
             }
 
             if (up_to_date) {
-                LOG(LoggingType::INFO, "Game module is up to date: " + existing_module.string());
+                LOG(LoggingType::Info, "Game module is up to date: " + existing_module.string());
                 return true;
             }
         }
@@ -164,13 +164,13 @@ namespace HBE::Editor::Managers {
         if (source_list_changed) {
             std::ofstream cmakelists_file(cmakelists_path);
             if (!cmakelists_file.is_open()) {
-                LOG(LoggingType::ERROR, "Failed to write generated CMakeLists: " + cmakelists_path.string());
+                LOG(LoggingType::Error, "Failed to write generated CMakeLists: " + cmakelists_path.string());
                 return false;
             }
             cmakelists_file << cmakelists_content;
         }
 
-        LOG(LoggingType::INFO, "Building game module for project: " + project.m_name);
+        LOG(LoggingType::Info, "Building game module for project: " + project.m_name);
 
         const std::filesystem::path build_dir = generated_dir / "build";
         const std::string configure_command = "cmake -S \"" + EscapeForDoubleQuotedShellArg(generated_dir.string()) +
@@ -185,11 +185,11 @@ namespace HBE::Editor::Managers {
         }
 
         if (HBE::Application::Managers::ModuleManager::ResolveModulePath(module_path).empty()) {
-            LOG(LoggingType::ERROR, "Module build finished but no module was produced at: " + module_path.string());
+            LOG(LoggingType::Error, "Module build finished but no module was produced at: " + module_path.string());
             return false;
         }
 
-        LOG(LoggingType::INFO, "Game module built: " + module_path.string());
+        LOG(LoggingType::Info, "Game module built: " + module_path.string());
         return true;
     }
 } // namespace HBE::Editor::Managers

@@ -86,17 +86,17 @@ namespace HBE::Application::Managers {
 
             if (m_registered_components >= MAX_COMPONENTS) {
                 auto ex = MaxNumberOfComponentsRegisteredException();
-                LOG_CORE(LoggingType::ERROR, ex.what());
+                LOG_CORE(LoggingType::Error, ex.what());
                 throw ex;
             }
 
             std::string component_name = std::string(GetComponentName<T>());
 
-            LOG_CORE(LoggingType::DEBUG, "Registering Component \"" + component_name + "\"");
+            LOG_CORE(LoggingType::Debug, "Registering Component \"" + component_name + "\"");
 
             ComponentID component_id = m_registered_components;
 
-            LOG_CORE(LoggingType::DEBUG, "ComponentID \"" + std::to_string(component_id) + "\"");
+            LOG_CORE(LoggingType::Debug, "ComponentID \"" + std::to_string(component_id) + "\"");
 
             // Maps ComponentID id to Component Object Type name
             m_component_id_to_name[component_id] = component_name;
@@ -114,7 +114,7 @@ namespace HBE::Application::Managers {
 
             m_registered_components++;
 
-            LOG_CORE(LoggingType::DEBUG, "" + std::to_string(m_registered_components) + " Registered Components");
+            LOG_CORE(LoggingType::Debug, "" + std::to_string(m_registered_components) + " Registered Components");
 
             return component_id;
         }
@@ -136,14 +136,14 @@ namespace HBE::Application::Managers {
 
             std::string component_name = std::string(GetComponentName<T>());
 
-            LOG_CORE(LoggingType::DEBUG, "Adding Empty Component \"" + component_name +
+            LOG_CORE(LoggingType::Debug, "Adding Empty Component \"" + component_name +
                                              "\" to"
                                              " EntityID \"" +
                                              std::to_string(entity) + "\"");
 
             // Register component type if it's not already registered
             if (!IsComponentRegistered(component_name)) {
-                LOG_CORE(LoggingType::DEBUG,
+                LOG_CORE(LoggingType::Debug,
                          "Empty Component \"" + component_name + "\" not registered... Attempting to Register");
 
                 RegisterComponentID<T>();
@@ -152,7 +152,7 @@ namespace HBE::Application::Managers {
             std::shared_ptr<SparseSet<T, MAX_ENTITIES>> sparse_set = GetComponentSet<T>();
 
             if (sparse_set->HasElement(entity)) {
-                LOG_CORE(LoggingType::WARNING, "Component already added to entity!");
+                LOG_CORE(LoggingType::Warning, "Component already added to entity!");
                 return m_component_name_to_type[component_name];
             }
 
@@ -174,14 +174,14 @@ namespace HBE::Application::Managers {
 
             std::string component_name = std::string(GetComponentName<T>());
 
-            LOG_CORE(LoggingType::DEBUG, "Adding Component \"" + component_name +
+            LOG_CORE(LoggingType::Debug, "Adding Component \"" + component_name +
                                              "\" to"
                                              " EntityID \"" +
                                              std::to_string(entity) + "\"");
 
             // Register the component type if it's not already registered
             if (!IsComponentRegistered(component_name)) {
-                LOG_CORE(LoggingType::DEBUG,
+                LOG_CORE(LoggingType::Debug,
                          "Component \"" + component_name + "\" not registered... Attempting to Register");
 
                 RegisterComponentID<T>();
@@ -190,7 +190,7 @@ namespace HBE::Application::Managers {
             std::shared_ptr<SparseSet<T, MAX_ENTITIES>> sparse_set = GetComponentSet<T>();
 
             if (sparse_set->HasElement(entity)) {
-                LOG_CORE(LoggingType::WARNING, "Component already added to entity!");
+                LOG_CORE(LoggingType::Warning, "Component already added to entity!");
                 return m_component_name_to_type[component_name];
             }
 
@@ -210,7 +210,7 @@ namespace HBE::Application::Managers {
 
             std::string component_name = std::string(GetComponentName<T>());
 
-            LOG_CORE(LoggingType::DEBUG, "Removing Component \"" + component_name +
+            LOG_CORE(LoggingType::Debug, "Removing Component \"" + component_name +
                                              "\" from"
                                              " EntityID \"" +
                                              std::to_string(entity) + "\"");
@@ -219,7 +219,7 @@ namespace HBE::Application::Managers {
 
             // Check if entity has component
             if (!sparse_set->HasElement(entity)) {
-                LOG_CORE(LoggingType::WARNING, "Component not associated with entity");
+                LOG_CORE(LoggingType::Warning, "Component not associated with entity");
                 return;
             }
 
@@ -228,7 +228,7 @@ namespace HBE::Application::Managers {
 
             // If the last component is removed, the component array must be destroyed and unregistered
             if (sparse_set->Size() == 0) {
-                LOG_CORE(LoggingType::DEBUG,
+                LOG_CORE(LoggingType::Debug,
                          "All \"" + component_name + "\" Components removed... Destroying Component Array");
 
                 ComponentID component_id = m_component_name_to_type[component_name];
@@ -274,7 +274,7 @@ namespace HBE::Application::Managers {
 
             if (!IsComponentRegistered<T>()) {
                 auto ex = ComponentNotRegisteredException(std::string(GetComponentName<T>()));
-                LOG_CORE(LoggingType::ERROR, ex.what());
+                LOG_CORE(LoggingType::Error, ex.what());
                 throw ex;
             }
             else {
@@ -359,7 +359,7 @@ namespace HBE::Application::Managers {
 
             if (!IsComponentRegistered(component_name)) {
                 auto ex = ComponentNotRegisteredException(component_name);
-                LOG_CORE(LoggingType::ERROR, ex.what());
+                LOG_CORE(LoggingType::Error, ex.what());
                 throw ex;
             }
 
@@ -391,7 +391,7 @@ namespace HBE::Application::Managers {
             static_assert(has_static_get_name<T>::value, "T must have a StaticGetName() function");
 
             if (T::StaticGetName().empty()) {
-                LOG_CORE(LoggingType::WARNING, "Component name is empty");
+                LOG_CORE(LoggingType::Warning, "Component name is empty");
             }
 
             return T::StaticGetName();

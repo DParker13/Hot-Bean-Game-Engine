@@ -50,7 +50,7 @@ namespace HBE::Editor {
             m_property_window->SetProperties(property_nodes);
         }
         else {
-            LOG(Core::LoggingType::ERROR, "Property window was never setup.");
+            LOG(Core::LoggingType::Error, "Property window was never setup.");
         }
     }
 } // namespace HBE::Editor

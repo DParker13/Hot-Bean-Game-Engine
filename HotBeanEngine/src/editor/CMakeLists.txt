@@ -29,14 +29,19 @@ add_library(HotBeanEngine_Editor STATIC
     editor_utils.hpp
     menu.cpp
     menu.hpp
+
     helpers/command_runner.cpp
     helpers/command_runner.hpp
+    
     managers/project_manager.cpp
     managers/project_manager.hpp
     managers/build_manager.cpp
     managers/build_manager.hpp
     managers/module_builder.cpp
     managers/module_builder.hpp
+
+    windows/scene_window.cpp
+    windows/scene_window.hpp
     windows/config_window.cpp
     windows/config_window.hpp
     windows/console_window.cpp
@@ -51,8 +56,6 @@ add_library(HotBeanEngine_Editor STATIC
     windows/project_window.hpp
     windows/property_window.cpp
     windows/property_window.hpp
-    windows/scene_window.cpp
-    windows/scene_window.hpp
     windows/source_tree_window.cpp
     windows/source_tree_window.hpp
 )

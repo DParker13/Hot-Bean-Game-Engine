@@ -53,8 +53,10 @@ namespace HBE::Core {
         virtual void WriteComment(const std::string &text) {}
 
         /// @brief Write buffered output to disk. Default implementation is unsupported.
-        virtual void WriteToFile(const std::filesystem::path &filepath,
-                                 FileWriteMode mode = FileWriteMode::Overwrite) const {}
+        virtual bool WriteToFile(const std::filesystem::path &,
+                                 FileWriteMode = FileWriteMode::Overwrite) const {
+            return false;
+        }
 
         template <typename EnumT>
         void WriteEnum(const std::string &key, EnumT value) {

@@ -127,7 +127,7 @@ namespace HBE::Application::Managers {
                                                        SDL_TEXTUREACCESS_TARGET, renderer_w, renderer_h);
 
         if (current_layer == nullptr) {
-            LOG(LoggingType::ERROR, "Failed to create layer texture! SDL_Error: " + std::string(SDL_GetError()));
+            LOG(LoggingType::Error, "Failed to create layer texture! SDL_Error: " + std::string(SDL_GetError()));
             return;
         }
 
@@ -153,7 +153,7 @@ namespace HBE::Application::Managers {
         auto *renderer = g_app.GetRenderer();
 
         if (texture.m_texture == nullptr) {
-            LOG(LoggingType::ERROR, "Entity has no texture to render!");
+            LOG(LoggingType::Error, "Entity has no texture to render!");
             return;
         }
 

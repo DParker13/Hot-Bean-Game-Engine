@@ -17,7 +17,7 @@ namespace HBE::Application::Managers {
     /// @return True if the scene was successfully loaded, false otherwise.
     bool SceneManager::LoadScene(std::shared_ptr<Scene> scene) {
         if (!scene) {
-            LOG(LoggingType::ERROR, "Scene is null");
+            LOG(LoggingType::Error, "Scene is null");
             return false;
         }
 
@@ -26,14 +26,14 @@ namespace HBE::Application::Managers {
             UnloadScene();
         }
         else if (m_current_scene == scene) {
-            LOG(LoggingType::INFO, "Scene is already loaded: " + m_current_scene->m_name);
+            LOG(LoggingType::Info, "Scene is already loaded: " + m_current_scene->GetName());
             return true;
         }
 
         DeserializeSceneEntities(scene);
         m_current_scene = scene;
 
-        LOG(LoggingType::INFO, "Scene loaded.");
+        LOG(LoggingType::Info, "Scene loaded.");
         return true;
     }
 
@@ -43,7 +43,7 @@ namespace HBE::Application::Managers {
     bool SceneManager::LoadScene(std::string name) {
         auto scene = GetRegisteredScene(name);
         if (!scene) {
-            LOG(LoggingType::ERROR, "Scene not found: " + name);
+            LOG(LoggingType::Error, "Scene not found: " + name);
             return false;
         }
 
@@ -53,8 +53,7 @@ namespace HBE::Application::Managers {
     /// @brief Unloads the current scene, performing necessary teardown and cleanup.
     void SceneManager::UnloadScene() {
         if (m_current_scene) {
-            LOG(LoggingType::INFO, "Unloading scene \"" + m_current_scene->m_name + "\" from file");
-            LOG(LoggingType::INFO, "Scene path: " + m_current_scene->m_scene_path.string());
+            LOG(LoggingType::Info, "Unloading scene \"" + m_current_scene->GetName() + "\" from file");
 
             // Scene teardown happens through entity destruction (e.g. script OnDestroy hooks)
             g_ecs.DestroyAllEntities();
@@ -72,33 +71,17 @@ namespace HBE::Application::Managers {
     /// @return True if the scene is registered, false otherwise.
     bool SceneManager::IsSceneRegistered(std::shared_ptr<Scene> scene) {
         if (!scene) {
-            LOG(LoggingType::ERROR, "Scene is null");
+            LOG(LoggingType::Error, "Scene is null");
             return false;
         }
 
-        if (IsSceneRegistered(scene->m_scene_path)) {
-            return true;
-        }
-
-        return IsSceneRegistered(scene->m_name);
+        return IsSceneRegistered(scene->GetName());
     }
 
     /// @brief Checks if a scene is registered by its name.
     /// @param name The name of the scene to check.
     /// @return True if the scene is registered, false otherwise.
     bool SceneManager::IsSceneRegistered(std::string name) { return m_scenes.count(name) > 0; }
-
-    /// @brief Checks if a scene is registered by its file path.
-    /// @param path The file path of the scene to check.
-    /// @return True if the scene is registered, false otherwise.
-    bool SceneManager::IsSceneRegistered(std::filesystem::path path) {
-        for (auto &[name, scene] : m_scenes) {
-            if (scene->m_scene_path == path) {
-                return true;
-            }
-        }
-        return false;
-    }
 
     /// @brief Retrieves a registered scene by name.
     /// @param name The name of the scene to retrieve.
@@ -113,11 +96,11 @@ namespace HBE::Application::Managers {
     /// @return True if the scene was successfully registered, false if it was already registered.
     bool SceneManager::RegisterScene(std::shared_ptr<Scene> scene) {
         if (IsSceneRegistered(scene)) {
-            LOG(LoggingType::WARNING, "Scene with that name already registered!");
+            LOG(LoggingType::Warning, "Scene with that name already registered!");
             return false;
         }
 
-        m_scenes.emplace(scene->m_name, scene);
+        m_scenes.emplace(scene->GetName(), scene);
         return true;
     }
 
@@ -125,18 +108,18 @@ namespace HBE::Application::Managers {
     /// @param scene The scene to unregister.
     void SceneManager::UnregisterScene(std::shared_ptr<Scene> scene) {
         if (!IsSceneRegistered(scene)) {
-            LOG(LoggingType::WARNING, "Scene with that name isn't registered!");
+            LOG(LoggingType::Warning, "Scene with that name isn't registered!");
             return;
         }
 
-        m_scenes.erase(scene->m_name);
+        m_scenes.erase(scene->GetName());
     }
 
     /// @brief Unregisters a scene by name.
     /// @param name The name of the scene to unregister.
     void SceneManager::UnregisterScene(std::string name) {
         if (!IsSceneRegistered(name)) {
-            LOG(LoggingType::WARNING, "Scene with that name isn't registered!");
+            LOG(LoggingType::Warning, "Scene with that name isn't registered!");
             return;
         }
 
@@ -148,34 +131,36 @@ namespace HBE::Application::Managers {
     void SceneManager::SwitchScene(std::shared_ptr<Scene> scene) {
         assert(scene && "Scene is null.");
 
-        SwitchScene(scene->m_name);
+        SwitchScene(scene->GetName());
     }
 
     /// @brief Switches to the specified scene by name.
     /// @param name The name of the scene to switch to.
     void SceneManager::SwitchScene(std::string name) {
         assert(m_scenes.find(name) != m_scenes.end() && "Scene with that name does not exist.");
-        LOG(LoggingType::INFO, "Switching to scene: " + name);
+        LOG(LoggingType::Info, "Switching to scene: " + name);
 
         // Loads the new scene
         LoadScene(m_scenes[name]);
     }
 
-    /// @brief Serializes the current scene.
-    void SceneManager::SerializeScene() {
-        if (!m_current_scene) {
-            LOG(LoggingType::WARNING, "No current scene to serialize.");
+    /// @brief Serializes the specified scene and its entities.
+    /// @param path The file path to serialize the scene to.
+    /// @param scene The scene to serialize.
+    void SceneManager::SerializeScene(std::shared_ptr<Scene> scene) {
+        if (!scene) {
+            LOG(LoggingType::Warning, "No scene to serialize.");
             return;
         }
 
         // Serialize scene first, then append entities to file
         if (auto scene_serializer = g_app.GetSerializationManager().GetSerializer("BasicSerializer")) {
-            scene_serializer->Serialize(m_current_scene->m_scene_path, *m_current_scene);
-            LOG(LoggingType::INFO, "Scene \"" + m_current_scene->m_name + "\" serialized.");
+            scene_serializer->Serialize(scene->GetFilePath(), *scene);
+            LOG(LoggingType::Info, "Scene \"" + scene->GetName() + "\" serialized.");
         }
         if (auto entity_serializer = g_app.GetSerializationManager().GetSerializer("EntitySerializer")) {
-            entity_serializer->Serialize(m_current_scene->m_scene_path, *m_current_scene, true);
-            LOG(LoggingType::INFO, "Scene \"" + m_current_scene->m_name + "\" entities serialized.");
+            entity_serializer->Serialize(scene->GetFilePath(), *scene, true);
+            LOG(LoggingType::Info, "Scene \"" + scene->GetName() + "\" entities serialized.");
         }
     }
 
@@ -185,14 +170,19 @@ namespace HBE::Application::Managers {
     /// @return The deserialized scene, or nullptr if deserialization failed.
     void SceneManager::DeserializeAndRegisterScene(std::filesystem::path path) {
         if (std::filesystem::exists(path) == false) {
-            LOG(LoggingType::WARNING, "Scene file does not exist: " + path.string());
+            LOG(LoggingType::Warning, "Scene file does not exist: " + path.string());
             return;
         }
 
-        auto scene = std::make_shared<Scene>();
+        auto scene = std::make_shared<Scene>(path);
         if (auto scene_serializer = g_app.GetSerializationManager().GetSerializer("BasicSerializer")) {
-            scene_serializer->Deserialize(path, *scene);
-            LOG(LoggingType::INFO, "Scene \"" + scene->m_name + "\" deserialized.");
+            bool success = scene_serializer->Deserialize(path, *scene);
+            if (success) {
+                LOG(LoggingType::Info, "Scene \"" + scene->GetName() + "\" deserialized.");
+            }
+            else {
+                return;
+            }
         }
 
         RegisterScene(scene);
@@ -202,8 +192,8 @@ namespace HBE::Application::Managers {
     /// @param scene The scene whose entities are to be deserialized.
     void SceneManager::DeserializeSceneEntities(std::shared_ptr<Scene> scene) {
         if (auto entity_serializer = g_app.GetSerializationManager().GetSerializer("EntitySerializer")) {
-            entity_serializer->Deserialize(scene->m_scene_path, *scene);
-            LOG(LoggingType::INFO, "Scene \"" + scene->m_name + "\" entities deserialized.");
+            entity_serializer->Deserialize(scene->GetFilePath(), *scene);
+            LOG(LoggingType::Info, "Scene \"" + scene->GetName() + "\" entities deserialized.");
         }
     }
 
@@ -211,7 +201,7 @@ namespace HBE::Application::Managers {
     /// @param directory The directory containing scene files to register.
     void SceneManager::RegisterAllScenesInDirectory(std::filesystem::path directory) {
         if (!std::filesystem::exists(directory) || !std::filesystem::is_directory(directory)) {
-            LOG(LoggingType::WARNING, "Invalid scenes directory: " + directory.string());
+            LOG(LoggingType::Warning, "Invalid scenes directory: " + directory.string());
             return;
         }
 
@@ -225,6 +215,6 @@ namespace HBE::Application::Managers {
             DeserializeAndRegisterScene(scene_path);
             i++;
         }
-        LOG(LoggingType::INFO, std::to_string(i) + " scenes registered from directory: " + directory.string());
+        LOG(LoggingType::Info, std::to_string(i) + " scenes registered from directory: " + directory.string());
     }
 } // namespace HBE::Application::Managers
