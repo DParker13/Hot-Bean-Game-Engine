@@ -1,59 +1,78 @@
-# Hot Bean Engine
+# Analemma Engine
 
 A 2D video game engine built using C++ and SDL2.
 
-The Hot Bean Engine (Name Pending) is a personal project I've been working on to teach myself C++. This project is aimed at creating a lightweight and flexible game engine for 2D games. The engine is designed to be easy to use and extend, with a focus on performance and compatibility.
-
-Based on Austin Morlan's simple ECS design from his blog post at https://austinmorlan.com/posts/entity_component_system/
+The Analemma Engine is a personal project I've been working on to teach myself C++. This project is aimed at creating a lightweight and flexible game engine for 2D games. The engine is designed to be easy to use and extend, with a focus on performance and compatibility.
 
 ## Features
-------------
 
-* 2D rendering using SDL2 (Soon to be upgraded to SDL3)
-* Entity-Component-System (ECS) architecture
-* Support for input, audio, physics, and rendering textures/sprites
-* Basic game object management
-* Scene management
-* Easily expandable Components and Systems for game needs 
+- Entity-component-system architecture
+- 2D rendering, input, audio, and Box2D physics
+- Scene and project management with YAML serialization
+- ImGui editor with entity, property, scene, and console windows
+- Native game modules for project scripts
 
-## Build and Run
--------------------
+## Build and run
 
-### Build Requirements
-- C++ >= 17.0
-- CMake >= 3.18
+### Requirements
 
-### Step 1: Clone the repository
+- C++20 compiler and CMake 3.18 or newer
+- Git and an internet connection to fetch dependencies
+- Platform development libraries required by SDL3
+
+CMake fetches SDL3, SDL3_image, SDL3_mixer, SDL3_ttf, Box2D, yaml-cpp,
+GLM, ImGui, and Catch2. The provided presets require CMake 3.21 or newer
+and Ninja.
+
+### Build
+
 ```bash
 git clone https://github.com/DParker13/Hot-Bean-Game-Engine.git
+cd Hot-Bean-Game-Engine
+cmake -S . -B build
+cmake --build build --config Debug
 ```
 
-### Step 2: Create a build folder within the root project and navigate to it
+Alternatively, use `cmake --preset debug` and `cmake --build --preset debug`
+with Ninja. The `release` preset configures a game release build.
+
+### Run
+
+Run from the build's `AnalemmaEngine/src` directory so the engine can find its
+copied assets. For a single-configuration build on Linux:
+
 ```bash
-mkdir build
-cd build
+cd build/AnalemmaEngine/src
+./AnalemmaEngine
 ```
 
-### Step 3: Configure the project
+With the Visual Studio generator on Windows, run `Debug\AnalemmaEngine.exe`
+from `build\AnalemmaEngine\src`. Use the corresponding configuration directory
+if you built a different configuration.
+
+Create or open a project in the editor. An example project is provided in
+`Example Project/`; its YAML `Project.directory` must point to the example
+project directory on your machine.
+
+### Tests
+
+For a non-game-release build, run:
+
 ```bash
-cmake ..
+ctest --test-dir build -C Debug --output-on-failure
 ```
 
-### Step 4: Build the project
-```bash
-cd ..
-cmake --build .
-```
+## Configuration and logging
 
-### Step 5: Run the example application
-```bash
-./Game.exe
-```
+The engine reads `config.yaml` from its working directory. Configuration includes
+the startup project path, log directory, log level, and console logging.
+`AE::Core::LoggingType` provides `Debug`, `Info`, `Warning`, `Error`, and
+`Fatal` levels; their stored numeric values range from 0 to 4, respectively.
 
 ## License
-------------
-The Hot Bean Engine is licensed under the MIT License.
+
+The Analemma Engine is licensed under the MIT License.
 
 ## Contributing
-------------
-Contributions are welcome! If you'd like to help with the project, please fork the repository and submit a pull request.
+
+Contributions are welcome! Fork the repository and submit a pull request.

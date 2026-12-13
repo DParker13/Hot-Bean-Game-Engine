@@ -4,10 +4,10 @@
         {
             "label": "Generate Doxygen Documentation",
             "type": "shell",
-            "command": "cd ${workspaceFolder}/HotBeanEngine/docs && doxygen",
+            "command": "cd ${workspaceFolder}/AnalemmaEngine/docs && doxygen",
             "options": {
                 "env": {
-                    "DOXYGEN_INPUT_DIR": "${workspaceFolder}/HotBeanEngine"
+                    "DOXYGEN_INPUT_DIR": "${workspaceFolder}/AnalemmaEngine"
                 }
             },
             "group": {
@@ -22,7 +22,7 @@
         {
             "label": "Format All C++ Files",
             "type": "shell",
-            "command": "find Game HotBeanEngine -type f \\( -name \"*.cpp\" -o -name \"*.h\" -o -name \"*.hpp\" -o -name \"*.c\" \\) -exec clang-format -i {} +",
+            "command": "find Game AnalemmaEngine -type f \\( -name \"*.cpp\" -o -name \"*.h\" -o -name \"*.hpp\" -o -name \"*.c\" \\) -exec clang-format -i {} +",
             "problemMatcher": [],
             "group": {
                 "kind": "build",

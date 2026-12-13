@@ -1,0 +1,53 @@
+/**
+ * @file menu.cpp
+ * @author Daniel Parker (DParker13)
+ * @brief Implementation of the main menu window for the editor GUI.
+ * Provides window visibility toggles and menu bar functionality.
+ * @version 0.1
+ * @date 2025-10-17
+ *
+ * @copyright Copyright (c) 2025
+ */
+
+#include <AnalemmaEngine/application/application.hpp>
+#include <imgui.h>
+
+#include "editor_utils.hpp"
+#include "menu.hpp"
+
+namespace AE::Editor {
+    void Menu::Render() {
+        if (ImGui::BeginMainMenuBar()) {
+            if (ImGui::BeginMenu("File")) {
+                if (ImGui::MenuItem("New Project")) {
+                    m_windows["New Project"]->m_open = true;
+                }
+                if (ImGui::MenuItem("Open Project")) {
+                    m_project_manager->OpenProject();
+                }
+                if (ImGui::MenuItem("Exit")) {
+                    g_app.m_quit = true;
+                }
+                ImGui::EndMenu();
+            }
+            if (ImGui::BeginMenu("Project")) {
+                bool can_build = !m_build_manager->IsBuildInProgress() &&
+                                 g_app.GetAppStateManager().IsState(Application::Managers::ApplicationState::Stopped);
+
+                if (ImGui::MenuItem("Build", nullptr, false, can_build)) {
+                    m_build_manager->BuildProject();
+                }
+                ImGui::EndMenu();
+            }
+            if (ImGui::BeginMenu("Windows")) {
+                for (auto &[name, window] : m_windows) {
+                    if (window->m_menu_item_visible) {
+                        ImGui::Checkbox(window->m_name.c_str(), &window->m_open);
+                    }
+                }
+                ImGui::EndMenu();
+            }
+            ImGui::EndMainMenuBar();
+        }
+    }
+} // namespace AE::Editor

@@ -10,13 +10,13 @@
 
 #include "button_script.hpp"
 
-#include <HotBeanEngine/application/game_module.hpp>
-#include <HotBeanEngine/components/ui/text.hpp>
+#include <AnalemmaEngine/application/game_module.hpp>
+#include <AnalemmaEngine/components/ui/text.hpp>
 
 namespace Scripts {
-    using namespace HBE::Core;
-    using namespace HBE::Application::Events;
-    using HBE::Components::Text;
+    using namespace AE::Core;
+    using namespace AE::Application::Events;
+    using AE::Components::Text;
 
     void ButtonScript::OnStart() {
         EntityID entity = m_entity;
@@ -58,4 +58,4 @@ namespace Scripts {
     }
 } // namespace Scripts
 
-HBE_REGISTER_SCRIPT_AS(Scripts::ButtonScript, "ButtonScript")
+AE_REGISTER_SCRIPT_AS(Scripts::ButtonScript, "ButtonScript")

@@ -10,12 +10,12 @@
 
 #include "example_scene_setup_script.hpp"
 
-#include <HotBeanEngine/application/game_module.hpp>
-#include <HotBeanEngine/components/all_components.hpp>
+#include <AnalemmaEngine/application/game_module.hpp>
+#include <AnalemmaEngine/components/all_components.hpp>
 #include <random>
 
 namespace Scripts {
-    using namespace HBE::Components;
+    using namespace AE::Components;
 
     void ExampleSceneSetupScript::OnStart() {
         int floor_entity = g_ecs.CreateEntity();
@@ -95,4 +95,4 @@ namespace Scripts {
     }
 } // namespace Scripts
 
-HBE_REGISTER_SCRIPT_AS(Scripts::ExampleSceneSetupScript, "ExampleSceneSetupScript")
+AE_REGISTER_SCRIPT_AS(Scripts::ExampleSceneSetupScript, "ExampleSceneSetupScript")

@@ -11,7 +11,7 @@
 
 #include <vector>
 
-#include <HotBeanEngine/HotBeanEngine.hpp>
+#include <AnalemmaEngine/AnalemmaEngine.hpp>
 
 namespace Scripts {
     /**
@@ -19,9 +19,9 @@ namespace Scripts {
      *
      * Attach via a Script component with script name "ButtonScript".
      */
-    class ButtonScript : public HBE::Core::ScriptBase {
+    class ButtonScript : public AE::Core::ScriptBase {
     private:
-        std::vector<HBE::Application::Managers::SubscriptionHandle> m_event_subscription_handles;
+        std::vector<AE::Application::Managers::SubscriptionHandle> m_event_subscription_handles;
 
     public:
         void OnStart() override;

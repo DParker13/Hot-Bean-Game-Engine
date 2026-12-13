@@ -5,10 +5,10 @@ bin
 build
 build-release
 build-debug-release
-.hbe/
+.ae/
 Testing
-HotBeanEngine/docs/index.html.lnk
-HotBeanEngine/docs/index.html
-HotBeanEngine/docs/html/
+AnalemmaEngine/docs/index.html.lnk
+AnalemmaEngine/docs/index.html
+AnalemmaEngine/docs/html/
 
 !.vscode/tasks.json

@@ -1,7 +1,6 @@
 Project:
   name: "Example Project"
   version: 0.1
-  directory: "/home/daniel/Documents/GitHub/Hot-Bean-Game-Engine/Example Project"
 Sources:
   - "scripts/example_scene_setup_script.cpp"
   - "scripts/example_scene_setup_script.hpp"

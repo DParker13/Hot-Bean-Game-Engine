@@ -9,11 +9,11 @@
  */
 #pragma once
 
-#include <HotBeanEngine/HotBeanEngine.hpp>
+#include <AnalemmaEngine/AnalemmaEngine.hpp>
 
 namespace Scripts {
     /// @brief Tests physics interactions by spawning dynamic boxes and a static floor.
-    class ExampleSceneSetupScript : public HBE::Core::ScriptBase {
+    class ExampleSceneSetupScript : public AE::Core::ScriptBase {
     public:
         void OnStart() override;
     };

@@ -1,0 +1,18 @@
+/**
+ * @file binary_serializer.hpp
+ * @brief Generic serializer for flat binary-serialized objects.
+ */
+
+#pragma once
+
+#include <filesystem>
+
+#include <AnalemmaEngine/core/iserializer.hpp>
+
+namespace AE::Serializers {
+    class BinarySerializer : public Core::ISerializer {
+    public:
+        bool Serialize(std::filesystem::path filepath, Core::ISerializable &object, bool append = false) override;
+        bool Deserialize(std::filesystem::path filepath, Core::ISerializable &object) override;
+    };
+} // namespace AE::Serializers

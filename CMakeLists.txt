@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(HotBeanEngine LANGUAGES CXX)
+project(AnalemmaEngine LANGUAGES CXX)
 
 set(CMAKE_BUILD_PARALLEL_LEVEL 4)
 
@@ -116,7 +116,7 @@ endif()
 FetchContent_MakeAvailable(SDL3_MIXER YAML_CPP BOX2D IMGUI)
 
 # Apply strict compile mode only to local targets (set after third-party dependencies).
-if(HBE_WARNINGS_AS_ERRORS)
+if(AE_WARNINGS_AS_ERRORS)
     if(MSVC)
         add_compile_options(/WX)
     else()
@@ -129,21 +129,21 @@ if(WIN32)
     set(HAVE_STRINGS_H 0 CACHE INTERNAL "Windows doesn't have strings.h" FORCE)
 endif()
 
-include_directories(${PROJECT_SOURCE_DIR}/HotBeanEngine/include)
+include_directories(${PROJECT_SOURCE_DIR}/AnalemmaEngine/include)
 
 add_compile_definitions(
     GAME_RELEASE_BUILD=$<BOOL:${GAME_RELEASE_BUILD}>
 )
 
 # Add subdirectories
-add_subdirectory(HotBeanEngine/src)
+add_subdirectory(AnalemmaEngine/src)
 
 # Generate the module SDK file used to compile game modules against this engine build at runtime.
-# ModuleBuilder points runtime-generated project CMakeLists at this file (see HBE_MODULE_SDK_FILE).
+# ModuleBuilder points runtime-generated project CMakeLists at this file (see AE_MODULE_SDK_FILE).
 if(NOT GAME_RELEASE_BUILD)
     configure_file(
-        "${CMAKE_SOURCE_DIR}/HotBeanEngine/src/application/cmake/hbe_module.cmake.in"
-        "${CMAKE_BINARY_DIR}/module_sdk/hbe_module.cmake"
+        "${CMAKE_SOURCE_DIR}/AnalemmaEngine/src/application/cmake/ae_module.cmake.in"
+        "${CMAKE_BINARY_DIR}/module_sdk/ae_module.cmake"
         @ONLY
     )
 endif()
@@ -151,9 +151,9 @@ endif()
 # Compiler-specific settings
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     if(WIN32 AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
-        target_link_options(HotBeanEngine PUBLIC -mwindows)
+        target_link_options(AnalemmaEngine PUBLIC -mwindows)
     endif()
-    target_link_options(HotBeanEngine PUBLIC -static-libstdc++ -static-libgcc)
+    target_link_options(AnalemmaEngine PUBLIC -static-libstdc++ -static-libgcc)
 endif()
 
 # Unit tests for non-release builds
@@ -167,5 +167,5 @@ if(NOT GAME_RELEASE_BUILD)
     )
     FetchContent_MakeAvailable(catch2)
     
-    add_subdirectory(HotBeanEngine/src/unit_tests)
+    add_subdirectory(AnalemmaEngine/src/unit_tests)
 endif()

@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'HotBeanEngine/**'
+      - 'AnalemmaEngine/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -36,13 +36,13 @@ jobs:
 
       - name: Generate Doxygen documentation
         run: |
-          cd HotBeanEngine/docs
+          cd AnalemmaEngine/docs
           doxygen Doxyfile
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'HotBeanEngine/docs/html'
+          path: 'AnalemmaEngine/docs/html'
 
   deploy:
     runs-on: ubuntu-latest
