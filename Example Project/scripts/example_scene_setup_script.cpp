@@ -82,8 +82,8 @@ namespace Scripts {
         Name button_name;
         button_name.m_name = "Test Button";
         Text button_text;
-        button_text.m_text = "Hello World!";
-        button_text.m_size = 24;
+        button_text.SetText("Hello World!");
+        button_text.SetSize(24);
         Script button_script;
         button_script.m_script_name = "ButtonScript";
         g_ecs.AddComponent<Transform2D>(button_entity, button_transform);

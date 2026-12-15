@@ -18,23 +18,22 @@ namespace AE::Editor {
         using namespace Components;
         using namespace PropertyNodes;
 
-        template <typename T>
-        bool RenderTextProperties(T &component, int &id) {
+        bool RenderTextProperties(int &id, std::string &text, SDL_Color &foreground_color, SDL_Color &background_color,
+                                  Uint32 &style, Uint32 &size, Uint32 &wrapping_width) {
             bool changed = false;
-            changed |= String::RenderProperty(id, "Text", component.m_text);
-            changed |= Color::RenderProperty(id, "Foreground Color", component.m_foreground_color);
-            changed |= Color::RenderProperty(id, "Background Color", component.m_background_color);
-            changed |= Enum::RenderProperty(id, "Font Style", component.m_style,
+            changed |= String::RenderProperty(id, "Text", text);
+            changed |= Color::RenderProperty(id, "Foreground Color", foreground_color);
+            changed |= Color::RenderProperty(id, "Background Color", background_color);
+            changed |= Enum::RenderProperty(id, "Font Style", style,
                                             {{TTF_STYLE_NORMAL, "Normal"},
                                              {TTF_STYLE_BOLD, "Bold"},
                                              {TTF_STYLE_ITALIC, "Italic"},
                                              {TTF_STYLE_UNDERLINE, "Underline"},
                                              {TTF_STYLE_STRIKETHROUGH, "Strikethrough"}});
-            changed |= Scalar<Uint32>::RenderProperty(id, "Font Size", ImGuiDataType_U32, component.m_size, Uint32{0},
+            changed |= Scalar<Uint32>::RenderProperty(id, "Font Size", ImGuiDataType_U32, size, Uint32{0},
                                                       std::numeric_limits<Uint32>::max());
-            changed |= Scalar<Uint32>::RenderProperty(id, "Wrapping Width", ImGuiDataType_U32,
-                                                      component.m_wrapping_width, Uint32{0},
-                                                      std::numeric_limits<Uint32>::max());
+            changed |= Scalar<Uint32>::RenderProperty(id, "Wrapping Width", ImGuiDataType_U32, wrapping_width,
+                                                      Uint32{0}, std::numeric_limits<Uint32>::max());
             return changed;
         }
 
@@ -77,10 +76,9 @@ namespace AE::Editor {
         void RenderRigidBody(RigidBody &c, int &id) {
             Int::RenderProperty(id, "ID", c.m_body_id.index1, INT_MIN, INT_MAX, true);
             Float::RenderProperty(id, "Mass", c.m_mass, 0.0f);
-            Enum::RenderProperty<b2BodyType>(id, "Type", c.m_type,
-                                            {{b2_staticBody, "Static"},
-                                             {b2_kinematicBody, "Kinematic"},
-                                             {b2_dynamicBody, "Dynamic"}});
+            Enum::RenderProperty<b2BodyType>(
+                id, "Type", c.m_type,
+                {{b2_staticBody, "Static"}, {b2_kinematicBody, "Kinematic"}, {b2_dynamicBody, "Dynamic"}});
         }
 
         void RenderShape(Shape &c, int &id) {
@@ -101,12 +99,27 @@ namespace AE::Editor {
         }
 
         void RenderText(Text &c, int &id) {
-            if (RenderTextProperties(c, id)) {
-                c.MarkDirty();
+            auto text = c.GetText();
+            auto foreground_color = c.GetForegroundColor();
+            auto background_color = c.GetBackgroundColor();
+            auto style = c.GetStyle();
+            auto size = c.GetSize();
+            auto wrapping_width = c.GetWrappingWidth();
+            if (RenderTextProperties(id, text, foreground_color, background_color, style, size, wrapping_width)) {
+                c.SetText(text);
+                c.SetForegroundColor(foreground_color);
+                c.SetBackgroundColor(background_color);
+                c.SetStyle(style);
+                c.SetSize(size);
+                c.SetWrappingWidth(wrapping_width);
             }
         }
-        void RenderCheckbox(Checkbox &c, int &id) { RenderTextProperties(c, id); }
-        void RenderSlider(Slider &c, int &id) { RenderTextProperties(c, id); }
+        void RenderCheckbox(Checkbox &c, int &id) {
+            // RenderTextProperties(c, id);
+        }
+        void RenderSlider(Slider &c, int &id) {
+            // RenderTextProperties(c, id);
+        }
 
         void RenderUIRect(UIRect &c, int &id) {
             using Anchor = UIRect::AnchorPreset;
@@ -114,16 +127,25 @@ namespace AE::Editor {
             Vec2::RenderProperty(id, "Position", c.m_position, {-10000.0f, -10000.0f}, {10000.0f, 10000.0f});
             Vec2::RenderProperty(id, "Size", c.m_size, {0.0f, 0.0f}, {10000.0f, 10000.0f});
             Enum::RenderProperty<Anchor>(id, "Anchor", c.m_anchor,
-                                         {{Anchor::TopLeft, "Top Left"}, {Anchor::TopCenter, "Top Center"},
-                                          {Anchor::TopRight, "Top Right"}, {Anchor::CenterLeft, "Center Left"},
-                                          {Anchor::Center, "Center"}, {Anchor::CenterRight, "Center Right"},
-                                          {Anchor::BottomLeft, "Bottom Left"}, {Anchor::BottomCenter, "Bottom Center"},
-                                          {Anchor::BottomRight, "Bottom Right"}, {Anchor::Stretch, "Stretch"}});
+                                         {{Anchor::TopLeft, "Top Left"},
+                                          {Anchor::TopCenter, "Top Center"},
+                                          {Anchor::TopRight, "Top Right"},
+                                          {Anchor::CenterLeft, "Center Left"},
+                                          {Anchor::Center, "Center"},
+                                          {Anchor::CenterRight, "Center Right"},
+                                          {Anchor::BottomLeft, "Bottom Left"},
+                                          {Anchor::BottomCenter, "Bottom Center"},
+                                          {Anchor::BottomRight, "Bottom Right"},
+                                          {Anchor::Stretch, "Stretch"}});
             Enum::RenderProperty<Pivot>(id, "Pivot", c.m_pivot,
-                                        {{Pivot::TopLeft, "Top Left"}, {Pivot::TopCenter, "Top Center"},
-                                         {Pivot::TopRight, "Top Right"}, {Pivot::CenterLeft, "Center Left"},
-                                         {Pivot::Center, "Center"}, {Pivot::CenterRight, "Center Right"},
-                                         {Pivot::BottomLeft, "Bottom Left"}, {Pivot::BottomCenter, "Bottom Center"},
+                                        {{Pivot::TopLeft, "Top Left"},
+                                         {Pivot::TopCenter, "Top Center"},
+                                         {Pivot::TopRight, "Top Right"},
+                                         {Pivot::CenterLeft, "Center Left"},
+                                         {Pivot::Center, "Center"},
+                                         {Pivot::CenterRight, "Center Right"},
+                                         {Pivot::BottomLeft, "Bottom Left"},
+                                         {Pivot::BottomCenter, "Bottom Center"},
                                          {Pivot::BottomRight, "Bottom Right"}});
             ImGui::Separator();
             ImGui::Text("Margins");

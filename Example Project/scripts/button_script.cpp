@@ -26,8 +26,7 @@ namespace Scripts {
                 if (evt.entity_id == entity) {
                     LOG(LoggingType::Info, "Test Button entered!");
                     auto &text = g_ecs.GetComponent<Text>(entity);
-                    text.m_background_color = {255, 255, 255, 255};
-                    text.MarkDirty();
+                    text.SetBackgroundColor({255, 255, 255, 255});
                 }
             }));
         m_event_subscription_handles.push_back(
@@ -35,8 +34,7 @@ namespace Scripts {
                 if (evt.entity_id == entity) {
                     LOG(LoggingType::Info, "Test Button exited!");
                     auto &text = g_ecs.GetComponent<Text>(entity);
-                    text.m_background_color = {0, 0, 0, 255};
-                    text.MarkDirty();
+                    text.SetBackgroundColor({0, 0, 0, 255});
                 }
             }));
         m_event_subscription_handles.push_back(
@@ -44,8 +42,7 @@ namespace Scripts {
                 if (evt.entity_id == entity) {
                     LOG(LoggingType::Info, "Test Button clicked!");
                     auto &text = g_ecs.GetComponent<Text>(entity);
-                    text.m_background_color = {255, 0, 0, 255};
-                    text.MarkDirty();
+                    text.SetBackgroundColor({255, 0, 0, 255});
                 }
             }));
     }

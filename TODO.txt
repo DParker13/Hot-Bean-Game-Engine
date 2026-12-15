@@ -3,6 +3,7 @@ Currently Working On:
     + Instead of using the same CMAKE for game release builds, the engine should dynamically load
     the editor binary.
     + If the editor binary isn't present, then it acts like a release build of the game.
+- Add a reconfigure button
 
 High Priority
 - Defer structural ECS changes (create/destroy entity, add/remove component) to a command queue flushed between systems
@@ -46,6 +47,7 @@ High Priority
 - Create better way to register systems in whatever order the user wants
     + Add ability to re-order systems in editor mode
 - Add easy way to multithread each System function
+- Add a grid to editor
 
 Medium Priority
 - Add unit tests for binary files exports and imports

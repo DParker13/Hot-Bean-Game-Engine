@@ -20,6 +20,12 @@ namespace AE::Systems {
     using namespace Components;
     using namespace Application::Events;
 
+    TextSystem::TextSystem() {
+        // TODO: replace this a proper asset management system for fonts and other resources?
+        m_font_path = std::filesystem::current_path().parent_path() / "assets" / "fonts" / "LT_Superior_Mono" /
+                      "LTSuperiorMono-Regular.ttf";
+    }
+
     TextSystem::~TextSystem() {
         if (m_font && TTF_WasInit()) {
             TTF_CloseFont(m_font);
@@ -30,13 +36,6 @@ namespace AE::Systems {
 
     void TextSystem::OnStart() { SetupFont(); }
 
-    void TextSystem::OnWindowResize(SDL_Event &event) {
-        for (auto &entity : m_entities) {
-            auto &texture = g_ecs.GetComponent<Texture>(entity);
-            texture.MarkDirty();
-        }
-    }
-
     /**
      * Updates all UI element textures
      */
@@ -46,8 +45,8 @@ namespace AE::Systems {
             auto &texture = g_ecs.GetComponent<Texture>(entity);
 
             // Initialize font
-            if (!text.m_font) {
-                text.m_font = m_font;
+            if (!text.GetFont()) {
+                text.SetFont(m_font);
             }
 
             // Update text texture if dirty
@@ -55,13 +54,14 @@ namespace AE::Systems {
                 SDL_Surface *text_surface = nullptr;
 
                 // Render text to surface
-                if (text.m_background_color.a == 0) {
-                    text_surface = TTF_RenderText_Solid_Wrapped(m_font, text.m_text.c_str(), 0, text.m_foreground_color,
-                                                                text.m_wrapping_width);
+                if (text.GetBackgroundColor().a == 0) {
+                    text_surface = TTF_RenderText_Solid_Wrapped(m_font, text.GetText().c_str(), 0,
+                                                                text.GetForegroundColor(), text.GetWrappingWidth());
                 }
                 else {
-                    text_surface = TTF_RenderText_LCD_Wrapped(m_font, text.m_text.c_str(), 0, text.m_foreground_color,
-                                                              text.m_background_color, text.m_wrapping_width);
+                    text_surface =
+                        TTF_RenderText_LCD_Wrapped(m_font, text.GetText().c_str(), 0, text.GetForegroundColor(),
+                                                   text.GetBackgroundColor(), text.GetWrappingWidth());
                 }
 
                 if (!text_surface) {
@@ -70,7 +70,7 @@ namespace AE::Systems {
                 }
 
                 // Update texture with new surface
-                if (text.m_font && text.m_text != "") {
+                if (text.GetFont() && text.GetText() != "") {
                     texture.m_texture = SDL_CreateTextureFromSurface(g_app.GetRenderer(), text_surface);
                     texture.m_size = {text_surface->w, text_surface->h};
                     SDL_SetTextureBlendMode(texture.m_texture, SDL_BLENDMODE_BLEND);

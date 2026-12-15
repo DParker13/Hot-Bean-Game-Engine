@@ -35,17 +35,16 @@ namespace AE::Systems {
         DEFINE_NAME("Text System")
 
     private:
-        const std::string m_font_path;
+        std::string m_font_path;
 
     public:
         TTF_Font *m_font = nullptr; // TODO: Find a better way to manage font resources
 
-        TextSystem(std::string font_path) : m_font_path(font_path), m_font(nullptr) {}
+        TextSystem();
         ~TextSystem();
 
         // System interface
         void OnStart() override;
-        void OnWindowResize(SDL_Event &event) override;
         void OnRender() override;
 
     private:
