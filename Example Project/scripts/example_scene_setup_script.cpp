@@ -21,7 +21,7 @@ namespace Scripts {
         int floor_entity = g_ecs.CreateEntity();
 
         Transform2D floor_transform;
-        floor_transform.m_local_position = {500, 500};
+        floor_transform.m_local_position = {0, 0};
         floor_transform.m_layer = 0;
         RigidBody floor_rigidbody;
         Collider2D floor_collider;
@@ -43,8 +43,8 @@ namespace Scripts {
 
         std::random_device rd;
         std::mt19937 gen(rd());
-        std::uniform_real_distribution<> dist_x(0.0f, 1000);
-        std::uniform_real_distribution<> dist_y(0.0f, 500);
+        std::uniform_real_distribution<> dist_x(-500.0f, 500);
+        std::uniform_real_distribution<> dist_y(-450.0f, -50);
         std::uniform_real_distribution<> dist_angle(0.0f, 360.0f);
         std::uniform_int_distribution<> dist_size(5, 30);
         std::uniform_int_distribution<> dist_color(0, 255);
@@ -74,7 +74,7 @@ namespace Scripts {
 
         int button_entity = g_ecs.CreateEntity();
         Transform2D button_transform;
-        button_transform.m_local_position = {500, 500};
+        button_transform.m_local_position = {0, 0};
         button_transform.m_layer = 10;
         Interactive interactive;
         Texture button_texture;

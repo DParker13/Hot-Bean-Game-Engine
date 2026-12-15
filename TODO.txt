@@ -48,6 +48,8 @@ High Priority
     + Add ability to re-order systems in editor mode
 - Add easy way to multithread each System function
 - Add a grid to editor
+- Scale scroll speed when zoomed in/out
+- Create entities in edit mode
 
 Medium Priority
 - Add unit tests for binary files exports and imports

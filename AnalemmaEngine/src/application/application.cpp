@@ -285,7 +285,8 @@ namespace AE::Application {
             GetStateManager().UpdateGameLoopState();
 
             // Check if the application has just transitioned to Stopped state
-            if (GetStateManager().IsState(ApplicationState::Stopped)) {
+            if (GetStateManager().IsState(ApplicationState::Stopped) &&
+                GetStateManager().GetPreviousState() != ApplicationState::Stopped) {
                 std::shared_ptr<Scene> current_scene = GetSceneManager().GetCurrentScene();
                 if (!current_scene) {
                     LOG(LoggingType::Warning, "No current scene to reload.");
